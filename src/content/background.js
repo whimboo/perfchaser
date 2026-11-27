@@ -29,10 +29,6 @@ class TaskManager extends Object {
       this.cpuInfo = await browser.processes.getCPUInfo();
       this.platformInfo = await browser.runtime.getPlatformInfo();
 
-      // On Windows a CPU load value of 100% means that all available CPUs are
-      // under load, whereby on MacOS and Linux it's just for a single CPU.
-      this.loadByCpu = this.os != "win";
-
       resolve();
     });
   }
@@ -100,8 +96,9 @@ class TaskManager extends Object {
     );
 
     const timeDelta = (timeStamp - this.lastSnapshotTime) * NS_PER_MS;
-    const cpuFactor = this.loadByCpu ? 100 : 100 / this.cpuCount;
-    const ratio = cpuFactor / timeDelta;
+    // CPU load of processes and threads is relative to a single CPU core on
+    // all platforms, so that a value of 100% means one core is fully busy.
+    const ratio = 100 / timeDelta;
 
     this.lastSnapshotTime = timeStamp;
 
@@ -159,17 +156,13 @@ class TaskManager extends Object {
     const processes = this.currentProcessList;
 
     const data = {
-      cpuIdle: 0,
       cpuTotal: 0,
-      cpuTotalAllProcesses: 0,
       pageCount: 0,
       processCount: processes.length,
       threadCount: 0,
     };
 
-    const entry = processes.reduce((val, proc) => {
-      val.cpuTotalAllProcesses += proc.cpuTotal;
-
+    return processes.reduce((val, proc) => {
       if (pids.length == 0 || pids.includes(proc.pid)) {
         // The following data applies only to the
         // selected processes if there are any.
@@ -180,10 +173,6 @@ class TaskManager extends Object {
 
       return val;
     }, data);
-
-    entry.cpuIdle = Math.max(0, 100 - entry.cpuTotalAllProcesses);
-
-    return entry;
   }
 
   getPageInfo(pids = []) {
@@ -204,7 +193,8 @@ class TaskManager extends Object {
     }
 
     return processes.reduce((val, proc) => {
-      return val.concat(proc.threads);
+      // Include the process id so threads can be assigned to their process.
+      return val.concat(proc.threads.map(thread => ({ ...thread, pid: proc.pid })));
     }, []);
   }
 }

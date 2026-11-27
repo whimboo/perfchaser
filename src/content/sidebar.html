@@ -11,56 +11,55 @@
   <body>
     <div id="sidebar-content">
       <div id="history">
-        <h1>cpu load (#: <span id="cpu-count"></span>)</h1>
+        <h1>
+          CPU load: <span id="cpu-total"></span> · <span id="cpu-count"></span>
+          <span id="selection-info" hidden>
+            · <span id="selection-count"></span> selected
+            <button id="selection-clear" title="Clear selection (Esc)">✕</button>
+          </span>
+        </h1>
         <hr/>
         <svg xmlns="http://www.w3.org/2000/svg" id="history-chart">
+          <line class="grid-line" x1="27" x2="100%" y1="25%" y2="25%" />
+          <line class="grid-line" x1="27" x2="100%" y1="50%" y2="50%" />
+          <line class="grid-line" x1="27" x2="100%" y1="75%" y2="75%" />
+          <text class="grid-label" x="2" y="25%">75%</text>
+          <text class="grid-label" x="2" y="50%">50%</text>
+          <text class="grid-label" x="2" y="75%">25%</text>
+          <polygon id="chart-cpu-fill" />
           <polyline id="chart-cpu-total" />
         </svg>
       </div>
 
       <div id="processes">
-        <table>
+        <table data-sort-table="processes">
           <thead>
             <tr>
-              <td id="type">Process Type</td>
-              <td id="pid">PID</td>
-              <td id="cpu">% CPU</td>
-              <td id="memory">Memory</td>
+              <td data-sort="type">Processes <span id="process-count" class="count"></span></td>
+              <td data-sort="pid">PID</td>
+              <td data-sort="cpu">% CPU</td>
+              <td data-sort="memory">Memory</td>
             </tr>
           </thead>
           <tbody id="tbody-processes"></tbody>
         </table>
       </div>
 
+      <div id="splitter" role="separator" aria-orientation="horizontal"
+           tabindex="0" title="Drag to resize"></div>
+
       <div id="process-info">
         <div class="tab">
-          <button class="tablinks" name="details" active="true">Details</button>
-          <button class="tablinks" name="pages">Pages</button>
-          <button class="tablinks" name="threads">Threads</button>
+          <button class="tablinks" name="pages" active="true">Pages <span id="page-count" class="count"></span></button>
+          <button class="tablinks" name="threads">Threads <span id="thread-count" class="count"></span></button>
         </div>
 
-        <div id="details" class="tabcontent" active="true">
-          <div id="details-grid">
-            <div class="label">CPU:</div>
-            <div id="cpu-total"></div>
-            <div class="label">Idle:</div>
-            <div id="cpu-idle"></div>
-            <hr />
-            <div class="label"># Processes:</div>
-            <div id="process-count"></div>
-            <div class="label"># Threads:</div>
-            <div id="thread-count"></div>
-            <div class="label"># Pages:</div>
-            <div id="page-count"></div>
-          </div>
-        </div>
-
-        <div id="pages" class="tabcontent">
-          <table id="pages-table">
+        <div id="pages" class="tabcontent" active="true">
+          <table id="pages-table" data-sort-table="pages">
             <thead>
               <tr>
-                <td id="location">Page</td>
-                <td id="type">Type</td>
+                <td data-sort="location">Page</td>
+                <td data-sort="type">Type</td>
               </tr>
             </thead>
             <tbody id="tbody-pages"></tbody>
@@ -68,12 +67,12 @@
         </div>
 
         <div id="threads" class="tabcontent">
-          <table id="threads-table">
+          <table id="threads-table" data-sort-table="threads">
             <thead>
               <tr>
-                <td id="name">Thread Name</td>
-                <td id="tid">TID</td>
-                <td id="cpu">% CPU</td>
+                <td data-sort="name">Thread Name</td>
+                <td data-sort="pid">PID</td>
+                <td data-sort="cpu">% CPU</td>
               </tr>
             </thead>
             <tbody id="tbody-threads"></tbody>

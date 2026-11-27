@@ -4,11 +4,9 @@
   --bg-secondary: #eee;
   --bg-tertiary: #ddd;
   --bg-stripe: rgba(192, 192, 194, 0.2);
-  --bg-active-process: rgba(52, 95, 235, 0.2);
 
   /* Text colors */
   --text-primary: rgb(21, 20, 26);
-  --text-heading: #333;
   --text-idle: #bbb;
   --text-selected: #fff;
 
@@ -33,19 +31,16 @@
 :root[platform=linux] {
   --sidebar-font-size: 13px;
   --process-info-font-size: 1.05em;
-  --process-info-table-height: 24vh;
 }
 
 :root[platform=mac] {
   --sidebar-font-size: 13px;
   --process-info-font-size: 1em;
-  --process-info-table-height: 26vh;
 }
 
 :root[platform=win] {
   --sidebar-font-size: 13px;
   --process-info-font-size: 1em;
-  --process-info-table-height: 26vh;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -55,11 +50,9 @@
     --bg-secondary: #42414d;
     --bg-tertiary: #52525e;
     --bg-stripe: rgba(255, 255, 255, 0.05);
-    --bg-active-process: rgba(255, 255, 255, 0.08);
 
     /* Dark mode text colors */
     --text-primary: #fbfbfe;
-    --text-heading: #fbfbfe;
     --text-idle: #8f8f9d;
     --text-selected: #fff;
 
@@ -76,8 +69,18 @@
   }
 }
 
+/* Firefox applies border-box sizing to sidebar panels (extension.css).
+   Set it explicitly so the page looks the same when opened in a tab. */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* The minimum width ensures that the process count in the header of the
+   process table is completely visible, even with 3 digits. */
 html, body {
-  min-width: 300px;
+  min-width: 320px;
+  margin: 0;
+  font-family: sans-serif;
   font-size: var(--sidebar-font-size);
   background-color: var(--bg-primary);
   color: var(--text-primary);
@@ -87,10 +90,10 @@ html, body {
   position: absolute;
   display: grid;
   grid-template-columns: auto;
-  grid-template-rows: 100px auto 39vh;
+  grid-template-rows: 100px minmax(100px, 1fr) auto var(--details-height, 39vh);
   height: 100%;
   width: 100%;
-  min-width: 280px;
+  min-width: 320px;
   background-color: var(--bg-primary);
 }
 
@@ -103,23 +106,79 @@ html, body {
 #history h1 {
   margin: 5px 0;
   text-align: center;
-  text-transform: uppercase;
-  color: var(--text-heading);
+  color: var(--text-primary);
   font-size: .9em;
-  font-weight: lighter;
+  font-weight: normal;
   line-height: 1.2;
 }
 
+#selection-info {
+  color: var(--primary-button-background);
+}
+
+#selection-clear {
+  margin: 0;
+  padding: 0 2px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+#selection-clear:hover {
+  background-color: var(--bg-secondary);
+}
+
+#history h1 #cpu-total {
+  font-variant-numeric: tabular-nums;
+}
+
+#cpu-total[cpu-level=low] {
+  color: var(--cpu-low);
+}
+
+#cpu-total[cpu-level=medium] {
+  color: var(--cpu-medium);
+}
+
+#cpu-total[cpu-level=high] {
+  color: var(--cpu-high);
+}
+
+#cpu-total[cpu-level=very-high] {
+  color: var(--cpu-very-high);
+  font-weight: bold;
+}
+
 #history hr {
-  margin: 0 10px 2px;
+  margin: 0 0 2px;
   border-style: solid none none none;
   border-color: var(--border-primary);
 }
 
 #history-chart {
+  display: block;
+  box-sizing: border-box;
   width: 100%;
   height: 70px;
   padding: 0 2px;
+  /* Baseline for 0% load */
+  border-bottom: 1px solid var(--border-primary);
+}
+
+#history-chart .grid-line {
+  stroke: var(--border-primary);
+  stroke-width: 1px;
+  stroke-dasharray: 2 3;
+  shape-rendering: crispEdges;
+}
+
+#history-chart .grid-label {
+  fill: color-mix(in srgb, var(--text-primary) 60%, transparent);
+  font-size: 10px;
+  dominant-baseline: central;
 }
 
 #history-chart #chart-cpu-total {
@@ -128,23 +187,55 @@ html, body {
   fill: none;
 }
 
+#history-chart #chart-cpu-fill {
+  fill: color-mix(in srgb, var(--color-cpu-chart) 15%, transparent);
+  stroke: none;
+}
+
 #processes {
   grid-column: 1/2;
   grid-row: 2/3;
   min-height: 100px;
   max-height: 100%;
-  overflow-y: scroll;
+  overflow-y: auto;
+}
+
+#splitter {
+  grid-column: 1/2;
+  grid-row: 3/4;
+  position: relative;
+  z-index: 3;
+  height: 1px;
+  cursor: row-resize;
+  background-color: var(--border-primary);
+  touch-action: none;
+}
+
+/* Invisible larger area around the line to make it easier to grab */
+#splitter::before {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+}
+
+#splitter:hover,
+#splitter:focus-visible,
+#splitter[dragging=true] {
+  background-color: var(--primary-button-background);
+  outline: none;
 }
 
 #process-info {
   grid-column: 1/2;
-  grid-row: 3/4;
+  grid-row: 4/5;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   font-size: var(--process-info-font-size);
 }
 
 table {
   overflow: scroll;
-  font-family: sans-serif;
   border-spacing: 0;
   background-color: var(--bg-primary);
 }
@@ -187,8 +278,43 @@ tbody > tr:hover {
   background-color: color-mix(in srgb, var(--primary-button-background) 20%, transparent) !important;
 }
 
-tbody > tr[active=true] > td {
-  background-color: var(--bg-active-process);
+/* Mark entries belonging to the active tab with a bar on the left */
+tbody > tr[active=true] > td:first-child {
+  box-shadow: inset 3px 0 0 var(--primary-button-background);
+}
+
+/* Sort indicator for the sorted column. It is placed in the top padding
+   of the header cell so that it doesn't need any extra column width. */
+thead td[data-sort] {
+  cursor: pointer;
+}
+
+thead td[aria-sort] {
+  position: relative;
+}
+
+thead td[aria-sort]::after {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  font-size: 7px;
+  line-height: 7px;
+  text-align: center;
+  color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+}
+
+thead td[aria-sort=ascending]::after {
+  content: "▲";
+}
+
+thead td[aria-sort=descending]::after {
+  content: "▼";
+}
+
+/* Placeholder for threads without a name */
+tbody td[unnamed=true] {
+  font-style: italic;
+  color: color-mix(in srgb, var(--text-primary) 60%, transparent);
 }
 
 tbody > tr[selected=true] > td {
@@ -242,40 +368,70 @@ td:last-child {
 .tab {
   display: flex;
   flex-wrap: nowrap;
+  gap: 2px;
+  padding: 6px 6px 0;
   overflow-x: auto;
   overflow-y: hidden;
 }
 
+/* Tabs are attached to the table header below */
 .tab button {
   flex-shrink: 0;
-  margin: 5px;
+  margin: 0;
   min-width: 79px;
-  background-color: inherit;
-  cursor: pointer;
-  padding: 2px 16px;
-  transition: 0.3s;
+  padding: 4px 16px;
+  border: none;
+  border-radius: 4px 4px 0 0;
+  background-color: transparent;
+  color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+  font: inherit;
   font-weight: 600;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  color: var(--text-primary);
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .tab button:hover {
-  background-color: var(--bg-secondary);
+  background-color: var(--bg-stripe);
+  color: var(--text-primary);
+}
+
+/* Item counts in table headers and tabs */
+.count {
+  font-size: .85em;
+  font-weight: normal;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 75%, transparent);
+}
+
+.count::before {
+  content: "(";
+}
+
+.count::after {
+  content: ")";
 }
 
 .tab button[active=true] {
-  background-color: var(--bg-tertiary);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
 }
 
 .tabcontent {
   display: none;
-  padding: 0px 10px;
 }
 
 .tabcontent[active=true] {
   display: block;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Scroll the whole table so the sticky header stays aligned with the rows */
+.tabcontent table {
+  display: block;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .tabcontent p {
@@ -286,41 +442,6 @@ td:last-child {
   font-weight: normal;
 }
 
-#details-grid {
-  display: grid;
-  grid-template-columns: 10em auto;
-  gap: 5px 10px;
-  align-items: center;
-  margin-top: 1em;
-  width: 95%;
-}
-
-#details-grid .label {
-  font-weight: bold;
-  text-align: left;
-  white-space: nowrap;
-}
-
-#details-grid div:not(.label):not(hr) {
-  text-align: right;
-}
-
-#details-grid hr {
-  grid-column: 1 / -1;
-  width: 100%;
-  margin: 5px 0;
-  border-style: solid none none none;
-  border-color: var(--border-primary);
-}
-
-#details #cpu-kernel {
-  color: var(--color-cpu-kernel);
-}
-
-#details #cpu-user {
-  color: var(--color-cpu-user);
-}
-
 #processes table td:nth-child(1) {
   overflow: clip;
   min-width: 110px;
@@ -328,7 +449,8 @@ td:last-child {
 }
 
 #processes table td:nth-child(2) {
-  width: 50px;
+  /* Fits PIDs with up to 6 digits */
+  width: calc(6ch + 20px);
   text-align: right;
 }
 
@@ -340,17 +462,6 @@ td:last-child {
 #processes table td:nth-child(4) {
   width: 77px;
   text-align: right;
-}
-
-/* Take scrollbar width into account for aligning 'Memory'  */
-#pages-table thead td:nth-child(2) {
-  width: 75px;
-  padding-right: 25px;
-}
-
-#pages-table tbody {
-  height: var(--process-info-table-height);
-  overflow-y: scroll;
 }
 
 #pages-table td:nth-child(1) {
@@ -369,17 +480,6 @@ td:last-child {
   text-align: center;
 }
 
-/* Take scrollbar width into account for aligning 'Memory'  */
-#threads-table thead td:nth-child(3) {
-  width: 80px;
-  padding-right: 25px;
-}
-
-#threads-table tbody {
-  height: var(--process-info-table-height);
-  overflow-y: scroll;
-}
-
 #threads-table td:nth-child(1) {
   overflow: clip;
   min-width: 110px;
@@ -387,7 +487,8 @@ td:last-child {
 }
 
 #threads-table td:nth-child(2) {
-  width: 85px;
+  /* Fits PIDs with up to 6 digits */
+  width: calc(6ch + 20px);
   text-align: right;
 }
 
