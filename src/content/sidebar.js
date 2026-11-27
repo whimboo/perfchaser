@@ -9,15 +9,14 @@ const CPU_VERY_HIGH_THRESHOLD = 90;
 var taskManager;
 var win;
 
-var sortBy = "cpu";
-var sortAscending = false;
 
 // An array of objects representing information about processes.
 var processes;
-var processesActiveTab;
+var processesActiveTab = [];
+var activeTabId;
 var selectedProcesses = [];
 
-var selectedDetailsPane = "details";
+var selectedDetailsPane = "pages";
 var pages;
 var threads;
 
@@ -33,7 +32,11 @@ var historyChartWidth;
 function handleMessage(request) {
   switch (request.name) {
     case "process-list-updated":
-      processes = sortProcesses(taskManager.currentProcessList);
+      processes = taskManager.currentProcessList;
+      // Drop selected processes which no longer exist.
+      selectedProcesses = selectedProcesses.filter(
+        pid => processes.some(process => process.pid == pid)
+      );
       updateViews();
   }
 }
@@ -43,23 +46,64 @@ async function handleTabActivated(info) {
   if (info.windowId != win.id) {
     return;
   }
+  activeTabId = info.tabId;
   processesActiveTab = await browser.processes.getProcessesForTab(info.tabId);
   updateViews();
 }
 
 async function handleTabUpdated(tabId) {
+  // Only updates of the active tab are relevant.
+  if (tabId != activeTabId) {
+    return;
+  }
   processesActiveTab = await browser.processes.getProcessesForTab(tabId);
   updateViews();
+}
+
+function isActiveProcess(process) {
+  // Assume that if no processes are listed for the active tab it runs in
+  // the parent process.
+  return processesActiveTab.includes(process.pid) ||
+    process.isParent && !processesActiveTab.length;
+}
+
+function isActiveThread(thread) {
+  const process = processes?.find(p => p.pid == thread.pid);
+  return !!process && isActiveProcess(process);
+}
+
+function getCpuLevel(load) {
+  if (load >= CPU_VERY_HIGH_THRESHOLD) {
+    return "very-high";
+  } else if (load >= CPU_HIGH_THRESHOLD) {
+    return "high";
+  } else if (load >= CPU_MEDIUM_THRESHOLD) {
+    return "medium";
+  }
+  return "low";
 }
 
 function updateViews() {
   updateHistoryChart();
   updateProcessesView();
   updateDetailsPane();
+  updateSummary();
+}
+
+// Left edge of the chart data, so that it doesn't overlap the labels of the
+// grid lines. Has to match the x1 attribute of the grid lines in sidebar.html.
+const HISTORY_CHART_LEFT = 27;
+const HISTORY_CHART_ENTRIES = 60;
+
+function updateHistoryChartScale() {
+  historyChartWidth = historyChart.clientWidth;
+  historyChartDeltaX =
+    (historyChartWidth - 2 - HISTORY_CHART_LEFT) / (HISTORY_CHART_ENTRIES - 1);
 }
 
 async function updateHistoryChart() {
-  const history = await taskManager.getHistory(selectedProcesses);
+  const history = (await taskManager.getHistory(selectedProcesses))
+    .slice(-HISTORY_CHART_ENTRIES);
 
   const chartCpuTotal = document.getElementById("chart-cpu-total");
 
@@ -77,9 +121,23 @@ async function updateHistoryChart() {
   }, { cpuTotal: "" });
 
   chartCpuTotal.setAttributeNS(null, "points", points.cpuTotal);
+
+  // Close the line along the baseline to fill the area below it.
+  const chartCpuFill = document.getElementById("chart-cpu-fill");
+  const rightX = historyChartWidth - 2;
+  chartCpuFill.setAttributeNS(
+    null,
+    "points",
+    history.length
+      ? `${points.cpuTotal}${currentX},${historyChartHeight} ${rightX},${historyChartHeight}`
+      : ""
+  );
 }
 
 function updateProcessesView() {
+  // Sort on each update, because the values of the processes change.
+  processes = sortList("processes", processes);
+
   const content = document.getElementById("tbody-processes");
   let reuseableRow = content.firstChild;
 
@@ -128,11 +186,7 @@ function updateProcessesView() {
       memory.firstChild.data = `${(process.memory / BYTES_TO_MEGABYTE).toFixed(1)} MB`;
     }
 
-    // Assume that if no processes are listed for the active tab it runs in
-    // the parent process.
-    const active =
-      processesActiveTab.includes(process.pid) ||
-      process.isParent && !processesActiveTab.length;
+    const active = isActiveProcess(process);
 
     const selected =
       selectedProcesses.includes(process.pid) ||
@@ -140,20 +194,8 @@ function updateProcessesView() {
 
     row.pid = process.pid;
 
-    // Determine CPU usage category
-    let cpuLevel;
-    if (process.cpuTotal >= CPU_VERY_HIGH_THRESHOLD) {
-      cpuLevel = "very-high";
-    } else if (process.cpuTotal >= CPU_HIGH_THRESHOLD) {
-      cpuLevel = "high";
-    } else if (process.cpuTotal >= CPU_MEDIUM_THRESHOLD) {
-      cpuLevel = "medium";
-    } else {
-      cpuLevel = "low";
-    }
-
     row.setAttribute("active", active);
-    row.setAttribute("cpu-level", cpuLevel);
+    row.setAttribute("cpu-level", getCpuLevel(process.cpuTotal));
     row.setAttribute("idle", process.cpuTotal == 0.0);
     row.setAttribute("selected", selected);
   });
@@ -165,22 +207,55 @@ function updateProcessesView() {
   }
 }
 
-function updateProcessDetails(details) {
+function clearSelection() {
+  if (selectedProcesses.length == 0) {
+    return;
+  }
+  selectedProcesses = [];
+  updateViews();
+}
+
+function updateSummary() {
+  const details = taskManager.getProcessDetails(selectedProcesses);
+
+  // Indicate that the shown values only apply to the selected processes.
+  const selectionInfo = document.getElementById("selection-info");
+  selectionInfo.hidden = selectedProcesses.length == 0;
+  document.getElementById("selection-count").innerText =
+    selectedProcesses.length;
+
   const cpuTotal = document.getElementById("cpu-total");
-  const cpuIdle = document.getElementById("cpu-idle");
   const processCount = document.getElementById("process-count");
   const threadCount = document.getElementById("thread-count");
   const pageCount = document.getElementById("page-count");
 
-  const cpuTotalValue = details.cpuTotal.toFixed(2);
-  cpuTotal.innerText = `${cpuTotalValue} %`;
-
-  const cpuIdleValue = details.cpuIdle.toFixed(2);
-  cpuIdle.innerText = `${cpuIdleValue} %`;
+  // Show the load as share of the total CPU capacity.
+  const cpuLoad = details.cpuTotal / taskManager.cpuCount;
+  cpuTotal.innerText = `${cpuLoad.toFixed(1)} %`;
+  cpuTotal.setAttribute("cpu-level", getCpuLevel(cpuLoad));
 
   processCount.innerText = details.processCount;
   threadCount.innerText = details.threadCount;
   pageCount.innerText = details.pageCount;
+}
+
+// Label for a page: its title, or the origin (protocol, host and port) of
+// its URL. URLs without a host (e.g. about: pages) are shown completely.
+function getPageLabel(page) {
+  if (page.documentTitle) {
+    return page.documentTitle;
+  }
+
+  try {
+    const url = new URL(page.documentURI);
+    if (url.host) {
+      return `${url.protocol}//${url.host}`;
+    }
+  } catch (e) {
+    // Not a valid URL, so show it as is.
+  }
+
+  return page.documentURI;
 }
 
 function updatePagesView() {
@@ -210,8 +285,12 @@ function updatePagesView() {
       content.appendChild(row);
     }
 
-    url.firstChild.data = page.documentURI;
+    // Show the full URL when hovering.
+    url.firstChild.data = getPageLabel(page);
+    row.title = page.documentURI;
     type.firstChild.data = page.type;
+
+    row.setAttribute("active", page.tabId == activeTabId);
   });
 
   while (reuseableRow) {
@@ -228,14 +307,14 @@ function updateThreadsView() {
   threads.forEach(thread => {
     let row;
     let type;
-    let tid;
+    let pid;
     let cpu;
 
     if (reuseableRow) {
       row = reuseableRow;
       type = reuseableRow.firstChild;
-      tid = type.nextSibling;
-      cpu = tid.nextSibling;
+      pid = type.nextSibling;
+      cpu = pid.nextSibling;
       reuseableRow = reuseableRow.nextSibling;
     } else {
       row = document.createElement("tr");
@@ -243,9 +322,9 @@ function updateThreadsView() {
       type.appendChild(document.createTextNode(""));
       row.appendChild(type);
 
-      tid = document.createElement("td");
-      tid.appendChild(document.createTextNode(""));
-      row.appendChild(tid);
+      pid = document.createElement("td");
+      pid.appendChild(document.createTextNode(""));
+      row.appendChild(pid);
 
       cpu = document.createElement("td");
       cpu.appendChild(document.createTextNode(""));
@@ -254,10 +333,14 @@ function updateThreadsView() {
       content.appendChild(row);
     }
 
-    type.firstChild.data = thread.name;
-    tid.firstChild.data = thread.tid;
+    // Some threads don't have a name.
+    type.firstChild.data = thread.name || "(unnamed)";
+    type.setAttribute("unnamed", !thread.name);
+    pid.firstChild.data = thread.pid;
     cpu.firstChild.data = thread.cpuTotal.toFixed(1);
 
+    row.title = `TID: ${thread.tid}`;
+    row.setAttribute("active", isActiveThread(thread));
     row.setAttribute("idle", thread.cpuTotal == 0.0);
   });
 
@@ -268,73 +351,107 @@ function updateThreadsView() {
   }
 }
 
-function sortProcesses(processes) {
-  if (!sortBy) {
-    return processes;
-  }
+// Sortable columns per table with the value to sort by, and the initial
+// direction when a column gets selected for sorting.
+const SORT_COLUMNS = {
+  processes: {
+    type: { value: p => p.type, ascending: true },
+    pid: { value: p => p.pid, ascending: true },
+    cpu: { value: p => p.cpuTotal, ascending: false },
+    memory: { value: p => p.memory, ascending: false },
+  },
+  pages: {
+    location: { value: p => getPageLabel(p), ascending: true },
+    type: { value: p => p.displayRank, ascending: true },
+  },
+  threads: {
+    name: { value: t => t.name, ascending: true },
+    pid: { value: t => t.pid, ascending: true },
+    cpu: { value: t => t.cpuTotal, ascending: false },
+  },
+};
 
-  processes.sort((a, b) => {
-    switch (sortBy) {
-      case "type":
-        if (a.type < b.type) {
-          return -1;
-        }
-        if (a.type > b.type) {
-          return 1;
-        }
-        return 0;
-      case "pid":
-        return a.pid - b.pid;
-      case "cpu":
-        return a.cpuTotal - b.cpuTotal;
-      case "memory":
-        return a.memory - b.memory;
+const sortState = {
+  processes: { by: "cpu", ascending: false },
+  pages: { by: "type", ascending: true },
+  threads: { by: "cpu", ascending: false },
+};
+
+function sortList(table, list) {
+  const { by, ascending } = sortState[table];
+  const { value } = SORT_COLUMNS[table][by];
+
+  list.sort((a, b) => {
+    const valueA = value(a) ?? "";
+    const valueB = value(b) ?? "";
+
+    // Always list entries without a value (e.g. unnamed threads) last.
+    if (valueA === "" || valueB === "") {
+      return (valueA === "") - (valueB === "");
     }
+
+    const result = typeof valueA == "string"
+      ? valueA.localeCompare(valueB)
+      : valueA - valueB;
+    return ascending ? result : -result;
   });
 
-  if (!sortAscending) {
-    processes.reverse();
-  }
-  return processes;
+  return list;
 }
 
-function sort(by) {
-  if (sortBy != by) {
-    sortBy = by;
-    sortAscending = false;
-  } else {
-    sortAscending = !sortAscending;
+function updateSortIndicator(table) {
+  const headers =
+    document.querySelectorAll(`table[data-sort-table=${table}] thead td`);
+  for (const header of headers) {
+    if (header.dataset.sort == sortState[table].by) {
+      header.setAttribute(
+        "aria-sort",
+        sortState[table].ascending ? "ascending" : "descending"
+      );
+    } else {
+      header.removeAttribute("aria-sort");
+    }
   }
+}
 
-  if (processes) {
-    processes = sortProcesses(processes);
-    updateProcessesView();
+function sort(table, by) {
+  const state = sortState[table];
+  if (state.by != by) {
+    state.by = by;
+    state.ascending = SORT_COLUMNS[table][by].ascending;
+  } else {
+    state.ascending = !state.ascending;
+  }
+  updateSortIndicator(table);
+
+  if (table == "processes") {
+    if (processes) {
+      updateProcessesView();
+    }
+  } else {
+    updateDetailsPane();
   }
 }
 
 async function updateDetailsPane() {
   switch (selectedDetailsPane) {
-    case "details":
-      const details = await taskManager.getProcessDetails(selectedProcesses);
-      updateProcessDetails(details);
-      break;
-
     case "pages":
       pages = await taskManager.getPageInfo(selectedProcesses);
-      pages.sort((a, b) => a.displayRank - b.displayRank);
+      pages = sortList("pages", pages);
       updatePagesView();
       break;
 
     case "threads":
       threads = await taskManager.getThreadInfo(selectedProcesses);
-      threads = sortProcesses(threads);
+      threads = sortList("threads", threads);
       updateThreadsView();
       break;
   }
 }
 
 function selectDetailsPane(event) {
-  const paneName = event.target.name;
+  // The click could be on the count inside the button.
+  const paneName = event.currentTarget.name;
 
   selectedDetailsPane = paneName;
 
@@ -350,21 +467,123 @@ function selectDetailsPane(event) {
   updateDetailsPane();
 }
 
+const DETAILS_MIN_HEIGHT = 80;
+const PROCESSES_MIN_HEIGHT = 100;
+const SPLITTER_KEY_STEP = 20;
+
+function setDetailsHeight(height, persist = false) {
+  const content = document.getElementById("sidebar-content");
+  const fixedHeight = ["history", "splitter"].reduce(
+    (sum, id) => sum + document.getElementById(id).offsetHeight, 0
+  );
+
+  // Keep a minimum height for both the processes and the details pane.
+  const available = content.clientHeight - fixedHeight - PROCESSES_MIN_HEIGHT;
+  const clamped = Math.round(
+    Math.max(DETAILS_MIN_HEIGHT, Math.min(height, available))
+  );
+
+  content.style.setProperty("--details-height", `${clamped}px`);
+  if (persist) {
+    localStorage.setItem("detailsHeight", clamped);
+  }
+}
+
+// Show the full text of a truncated table cell when hovering over it.
+function handleCellHover(event) {
+  const cell = event.target.closest("tbody td");
+  if (!cell) {
+    return;
+  }
+
+  const range = document.createRange();
+  range.selectNodeContents(cell);
+  const style = getComputedStyle(cell);
+  const available = cell.clientWidth -
+    parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const truncated = range.getBoundingClientRect().width > available + 0.5;
+
+  // Keep a tooltip of the row (e.g. the TID of a thread) visible as well.
+  const rowTitle = cell.parentNode.title;
+  if (truncated) {
+    cell.title = rowTitle
+      ? `${cell.textContent}\n${rowTitle}`
+      : cell.textContent;
+  } else {
+    cell.removeAttribute("title");
+  }
+}
+
+function initSplitter() {
+  const splitter = document.getElementById("splitter");
+  const processInfo = document.getElementById("process-info");
+
+  const savedHeight = parseInt(localStorage.getItem("detailsHeight"));
+  if (!isNaN(savedHeight)) {
+    setDetailsHeight(savedHeight);
+  }
+
+  splitter.addEventListener("pointerdown", ev => {
+    if (ev.button != 0) {
+      return;
+    }
+    ev.preventDefault();
+
+    const startY = ev.clientY;
+    const startHeight = processInfo.offsetHeight;
+
+    splitter.setPointerCapture(ev.pointerId);
+    splitter.setAttribute("dragging", true);
+
+    const onMove = moveEv => {
+      setDetailsHeight(startHeight + startY - moveEv.clientY);
+    };
+    const onUp = () => {
+      splitter.removeEventListener("pointermove", onMove);
+      splitter.removeAttribute("dragging");
+      setDetailsHeight(processInfo.offsetHeight, true);
+    };
+
+    splitter.addEventListener("pointermove", onMove);
+    splitter.addEventListener("lostpointercapture", onUp, { once: true });
+  });
+
+  splitter.addEventListener("keydown", ev => {
+    let delta;
+    switch (ev.key) {
+      case "ArrowUp":
+        delta = SPLITTER_KEY_STEP;
+        break;
+      case "ArrowDown":
+        delta = -SPLITTER_KEY_STEP;
+        break;
+      default:
+        return;
+    }
+    ev.preventDefault();
+    setDetailsHeight(processInfo.offsetHeight + delta, true);
+  });
+}
+
 window.addEventListener("load", async () => {
+  initSplitter();
+  for (const id of ["tbody-processes", "tbody-pages", "tbody-threads"]) {
+    document.getElementById(id).addEventListener("mouseover", handleCellHover);
+  }
+
   const backgroundPage = await browser.runtime.getBackgroundPage();
   taskManager = await backgroundPage.getTaskManager();
 
   document.documentElement.setAttribute("platform", taskManager.os);
 
-  const cpuFactor = taskManager.loadByCpu ? 1 / taskManager.cpuCount : 1;
   historyChart = document.getElementById('history-chart');
   historyChartHeight = historyChart.clientHeight;
-  historyChartWidth = historyChart.clientWidth;
-  historyChartDeltaX = Math.round((historyChartWidth - 4) / (60 - 1));
-  historyChartHeighRatio = historyChartHeight * cpuFactor / 100;
+  updateHistoryChartScale();
+  historyChartHeighRatio = historyChartHeight / taskManager.cpuCount / 100;
 
   const cpuCount = document.getElementById("cpu-count");
-  cpuCount.innerText = await taskManager.cpuCount;
+  const cores = taskManager.cpuCount;
+  cpuCount.innerText = `${cores} ${cores == 1 ? "core" : "cores"}`;
 
   win = await browser.windows.getCurrent();
 
@@ -373,15 +592,21 @@ window.addEventListener("load", async () => {
   browser.tabs.onUpdated.addListener(handleTabUpdated, { windowId: win.id });
 
   const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+  activeTabId = tabs[0].id;
   processesActiveTab = await browser.processes.getProcessesForTab(tabs[0].id);
 
   taskManager.refreshProcesses();
 
-  document.getElementsByTagName("thead")[0].addEventListener("click", ev => {
-    if (ev.target.id) {
-      sort(ev.target.id);
-    }
-  });
+  for (const table of document.querySelectorAll("table[data-sort-table]")) {
+    const name = table.dataset.sortTable;
+    updateSortIndicator(name);
+    table.tHead.addEventListener("click", ev => {
+      const header = ev.target.closest("td[data-sort]");
+      if (header) {
+        sort(name, header.dataset.sort);
+      }
+    });
+  }
 
   document.getElementsByTagName("tbody")[0].addEventListener("click", ev => {
     const pid = ev.target.parentNode.pid;
@@ -406,6 +631,14 @@ window.addEventListener("load", async () => {
     updateViews();
   });
 
+  document.getElementById("selection-clear")
+    .addEventListener("click", clearSelection);
+  document.addEventListener("keydown", ev => {
+    if (ev.key == "Escape") {
+      clearSelection();
+    }
+  });
+
   const detailTabs = document.getElementsByClassName("tablinks");
   for (tab of detailTabs) {
     tab.addEventListener("click", selectDetailsPane);
@@ -413,7 +646,9 @@ window.addEventListener("load", async () => {
 }, { once: true });
 
 window.addEventListener("resize", () => {
-  historyChartWidth = historyChart.clientWidth;
-  historyChartDeltaX = Math.round((historyChartWidth - 4) / (60 - 1));
+  // Ensure the processes table keeps its minimum height.
+  const processInfo = document.getElementById("process-info");
+  setDetailsHeight(processInfo.offsetHeight);
+  updateHistoryChartScale();
   updateDetailsPane();
 });
