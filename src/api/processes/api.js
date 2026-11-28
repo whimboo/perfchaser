@@ -318,6 +318,51 @@ var processes = class extends ExtensionAPI {
           return profilerSession;
         },
 
+        /**
+         * Kill a child process of Firefox, similar to about:processes. Tabs
+         * with documents in that process get unloaded before, so that they
+         * can be reloaded later instead of showing a crashed tab.
+         */
+        async killProcess(pid) {
+          const isChildProcess = async () => {
+            const info = await ChromeUtils.requestProcInfo();
+            return info.children.some(child => child.pid == pid);
+          };
+
+          // Only allow to kill child processes of Firefox.
+          if (!(await isChildProcess())) {
+            throw new ExtensionUtils.ExtensionError(
+              `${pid} is not a child process of Firefox`
+            );
+          }
+
+          for (const win of Services.wm.getEnumerator("navigator:browser")) {
+            const tabbrowser = win.gBrowser;
+            for (const tab of tabbrowser.tabs) {
+              const topContext = tab.linkedBrowser.browsingContext;
+              const hasDocumentInProcess = topContext
+                ?.getAllBrowsingContextsInSubtree()
+                .some(context => context.currentWindowGlobal?.osPid == pid);
+              if (hasDocumentInProcess) {
+                tabbrowser.discardBrowser(tab, { forceDiscard: true });
+              }
+            }
+          }
+
+          try {
+            Cc["@mozilla.org/processtools-service;1"]
+              .getService(Ci.nsIProcessToolsService)
+              .kill(pid);
+          } catch (e) {
+            // Unloading the tabs might already have ended the process.
+            if (await isChildProcess()) {
+              throw new ExtensionUtils.ExtensionError(
+                `Failed to kill process ${pid}: ${e.message}`
+              );
+            }
+          }
+        },
+
         async getProfilerState() {
           return {
             active: Services.profiler.IsActive(),

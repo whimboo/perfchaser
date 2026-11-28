@@ -19,6 +19,8 @@ var processes;
 var tabWeights = [];
 // Estimated memory usage per tab id.
 var tabMemory = new Map();
+// Ids of processes which are being killed.
+var killedProcesses = new Set();
 // State of the profiler, see browser.processes.getProfilerState().
 var profilerState = { active: false, session: null };
 var processesActiveTab = [];
@@ -66,10 +68,15 @@ async function handleMessage(request) {
       ({ processes, tabWeights } = await callTaskManager("getProcessList"));
       tabMemory = getTabMemory();
       await refreshProfilerState();
-      // Drop selected processes which no longer exist.
+      // Drop selected and killed processes which no longer exist.
       selectedProcesses = selectedProcesses.filter(
         pid => processes.some(process => process.pid == pid)
       );
+      for (const pid of killedProcesses) {
+        if (!processes.some(process => process.pid == pid)) {
+          killedProcesses.delete(pid);
+        }
+      }
       updateViews();
   }
 }
@@ -160,6 +167,53 @@ async function startProfiling(event) {
 
   await refreshProfilerState();
   updateViews();
+}
+
+function createKillButton() {
+  const button = document.createElement("button");
+  button.className = "kill-button";
+  button.type = "button";
+  button.addEventListener("click", killProcess);
+  return button;
+}
+
+function updateKillButton(button, process) {
+  // Like about:processes don't allow to kill the parent process, and also
+  // not the extension process, which hosts this sidebar.
+  button.hidden = process.isParent || process.type == "extension";
+  button.pid = process.pid;
+
+  // Tabs with documents in web content processes get unloaded.
+  const action = process.type.startsWith("web content")
+    ? "Unload tabs and kill process"
+    : "Kill process";
+  const title = `${action}: ${process.type} (PID ${process.pid})`;
+  button.title = title;
+  button.setAttribute("aria-label", title);
+}
+
+async function killProcess(event) {
+  // Don't select the process of the row.
+  event.stopPropagation();
+
+  const pid = event.currentTarget.pid;
+  if (killedProcesses.has(pid)) {
+    return;
+  }
+
+  // Indicate that the process is being killed until it is gone.
+  killedProcesses.add(pid);
+  selectedProcesses = selectedProcesses.filter(selected => selected != pid);
+  threadTooltip.hide();
+  updateViews();
+
+  try {
+    await browser.processes.killProcess(pid);
+  } catch (error) {
+    console.error(`Failed to kill process ${pid}: ${error.message}`);
+    killedProcesses.delete(pid);
+    updateViews();
+  }
 }
 
 // Ids of the processes with frames of the given tab.
@@ -351,9 +405,16 @@ function updateProcessesView() {
     } else {
       row = document.createElement("tr");
       type = document.createElement("td");
-      type.appendChild(document.createTextNode(""));
+      // Lay out the name and the buttons in a row, so that long names get
+      // shortened instead of being shown below the buttons.
+      const cellContent = document.createElement("div");
+      cellContent.className = "process-cell";
+      row.processName = document.createElement("span");
+      row.processName.className = "process-name";
       row.profileButton = createProfileButton();
-      type.appendChild(row.profileButton);
+      row.killButton = createKillButton();
+      cellContent.append(row.processName, row.profileButton, row.killButton);
+      type.appendChild(cellContent);
       row.appendChild(type);
 
       pid = document.createElement("td");
@@ -371,13 +432,15 @@ function updateProcessesView() {
       content.appendChild(row);
     }
 
-    type.firstChild.data = process.type;
+    row.processName.textContent = process.type;
     updateProfileButton(
       row.profileButton,
       `process-${process.pid}`,
       `${process.type} (PID ${process.pid})`,
       [process.pid]
     );
+    updateKillButton(row.killButton, process);
+    row.setAttribute("killing", killedProcesses.has(process.pid));
     pid.firstChild.data = process.pid;
     cpu.firstChild.data = formatCpu(process.cpuTotal);
 
@@ -1117,7 +1180,7 @@ window.addEventListener("load", async () => {
   }
 
   document.getElementsByTagName("tbody")[0].addEventListener("click", ev => {
-    const pid = ev.target.parentNode.pid;
+    const pid = ev.target.closest("tr")?.pid;
     if (pid === undefined) {
       return;
     }
