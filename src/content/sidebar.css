@@ -492,6 +492,8 @@ tbody tr[group=true] .tree-label {
   display: flex;
   align-items: center;
   min-width: 0;
+  /* The height of the buttons, so rows don't change when they get shown */
+  min-height: 16px;
 }
 
 /* Label and number of children, aligned at their baseline */
@@ -500,6 +502,8 @@ tbody tr[group=true] .tree-label {
   flex: 0 1 auto;
   align-items: baseline;
   min-width: 0;
+  /* Keep a gap to the buttons, which are shown when hovering over a row */
+  margin-inline-end: 6px;
 }
 
 /* Only shorten the label so the toggle and number of children stay visible */
@@ -700,11 +704,34 @@ tr[icon=none] .tree-icon {
   display: block;
 }
 
-/* In the pages tree keep a gap to the label, and show it at the end */
+/* In the pages tree the buttons are shown at the end of the row, and only
+   when hovering over it, so that labels can use the full width otherwise. */
+.tree-cell .profile-button,
+.tree-cell .unload-button {
+  display: none;
+  flex: none;
+  visibility: visible;
+}
+
 .tree-cell .profile-button {
-  box-sizing: content-box;
-  padding-inline-start: 6px;
-  mask-position: right center;
+  margin-inline-start: auto;
+}
+
+.tree-cell .unload-button {
+  margin-inline-start: 6px;
+}
+
+#pages-table tr:hover:not([unloading=true]) .profile-button:not([hidden]),
+#pages-table tr:hover:not([unloading=true]) .unload-button:not([hidden]),
+.tree-cell .profile-button:focus-visible,
+.tree-cell .unload-button:focus-visible,
+.tree-cell .profile-button[data-state=running] {
+  display: block;
+}
+
+/* When there is no profile button, push the unload button to the end */
+.tree-cell .profile-button[hidden] + .unload-button {
+  margin-inline-start: auto;
 }
 
 tr:hover .profile-button,
@@ -786,4 +813,30 @@ tbody > tr[killing=true] > td {
 tr[killing=true] .kill-button,
 tr[killing=true] .profile-button {
   display: none;
+}
+
+/* Button to unload a tab, with the moon icon of Firefox */
+.unload-button {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background-color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+  mask: url("../icons/moon.svg") center / 14px no-repeat;
+  cursor: pointer;
+}
+
+.unload-button[hidden] {
+  display: none;
+}
+
+.unload-button:hover {
+  background-color: var(--primary-button-background);
+}
+
+/* Tab which is being unloaded */
+#pages-table tbody > tr[unloading=true] > td {
+  color: var(--text-idle);
+  text-decoration: line-through;
 }

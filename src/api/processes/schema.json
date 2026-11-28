@@ -97,6 +97,19 @@
                     }
                 ],
                 "async": true
+            },
+            {
+                "name": "unloadTab",
+                "type": "function",
+                "description": "Unload the specified tab like the Unload Tab command, also when it is selected",
+                "parameters": [
+                    {
+                        "name": "tabId",
+                        "type": "integer",
+                        "description": "The tab's id"
+                    }
+                ],
+                "async": true
             }
         ]
     }
