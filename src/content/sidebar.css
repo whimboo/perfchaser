@@ -850,3 +850,52 @@ tr[killing=true] .profile-button {
   color: var(--text-idle);
   text-decoration: line-through;
 }
+
+/* Button in the heading to show the options, at the right side of the
+   sidebar so that the heading itself stays centered */
+#history h1 {
+  position: relative;
+  /* Keep the centered text clear of the button on both sides */
+  padding-inline: 28px;
+}
+
+#options-button {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  /* The settings icon of Firefox */
+  background-color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+  mask: url("../icons/settings.svg") center / 14px no-repeat;
+  cursor: pointer;
+}
+
+#options-button:hover,
+#options-button[aria-expanded=true] {
+  background-color: var(--primary-button-background);
+}
+
+/* Panel with the options page */
+#options-panel {
+  position: fixed;
+  z-index: 11;
+  right: 8px;
+  border: 1px solid var(--border-primary);
+  border-radius: 4px;
+  background-color: var(--bg-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+#options-panel[hidden] {
+  display: none;
+}
+
+#options-frame {
+  display: block;
+  border: none;
+}

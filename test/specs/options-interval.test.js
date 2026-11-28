@@ -2,7 +2,7 @@ import assert from 'assert';
 import { By, until, Key } from 'selenium-webdriver';
 import FirefoxExtensionHelper from '../helpers/firefox-extension.js';
 
-describe('PerfChaser Extension - Popup Interval Tests', function() {
+describe('PerfChaser Extension - Options Interval Tests', function() {
   let helper;
   let driver;
 
@@ -17,7 +17,7 @@ describe('PerfChaser Extension - Popup Interval Tests', function() {
 
   describe('Update Interval Controls', function() {
     it('should display the update interval number input with correct attributes', async function() {
-      await driver.get(helper.popupUrl);
+      await driver.get(helper.optionsUrl);
 
       const input = await driver.findElement(By.css('#update-interval-input'));
       assert.ok(input, 'Update interval input should exist');
@@ -35,7 +35,7 @@ describe('PerfChaser Extension - Popup Interval Tests', function() {
     });
 
     it('should allow changing the interval value', async function() {
-      await driver.get(helper.popupUrl);
+      await driver.get(helper.optionsUrl);
 
       const input = await driver.findElement(By.css('#update-interval-input'));
 
@@ -50,11 +50,11 @@ describe('PerfChaser Extension - Popup Interval Tests', function() {
 
   describe('Interval Application to Background Script', function() {
     it('should apply interval changes to sidebar updates', async function() {
-      // This test verifies that changing the interval in the popup
+      // This test verifies that changing the interval in the options
       // correctly updates the background script's alarm timer
 
-      // Step 1: Set a short interval (1 second) via the popup
-      await driver.get(helper.popupUrl);
+      // Step 1: Set a short interval (1 second) via the options
+      await driver.get(helper.optionsUrl);
       const input = await driver.findElement(By.css('#update-interval-input'));
       await input.clear();
       await input.sendKeys('1', Key.RETURN);
@@ -86,7 +86,7 @@ describe('PerfChaser Extension - Popup Interval Tests', function() {
 
     it('should respect longer intervals', async function() {
       // Set interval to 5 seconds
-      await driver.get(helper.popupUrl);
+      await driver.get(helper.optionsUrl);
       const input = await driver.findElement(By.css('#update-interval-input'));
       await input.clear();
       await input.sendKeys('5', Key.RETURN);
@@ -117,7 +117,7 @@ describe('PerfChaser Extension - Popup Interval Tests', function() {
       // rather than waiting for the next scheduled update
 
       // Start with 5 second interval
-      await driver.get(helper.popupUrl);
+      await driver.get(helper.optionsUrl);
       let input = await driver.findElement(By.css('#update-interval-input'));
       await input.clear();
       await input.sendKeys('5', Key.RETURN);
@@ -126,7 +126,7 @@ describe('PerfChaser Extension - Popup Interval Tests', function() {
       await driver.sleep(500);
 
       // Change to 1 second interval
-      await driver.get(helper.popupUrl);
+      await driver.get(helper.optionsUrl);
       input = await driver.findElement(By.css('#update-interval-input'));
       await input.clear();
       await input.sendKeys('1', Key.RETURN);

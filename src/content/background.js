@@ -71,6 +71,11 @@ class TaskManager extends Object {
         this.createProcessInfoAlarm();
         break;
 
+      case "get-settings":
+        return Promise.resolve({
+          interval: this.interval_process_update,
+        });
+
       case "task-manager":
         // Only return a promise for requests to respond to.
         return this.handleRequest(request.method, request.args ?? []);
@@ -191,4 +196,9 @@ class TaskManager extends Object {
 }
 
 var taskManager = new TaskManager();
+
+// The toolbar button opens and closes the sidebar.
+browser.browserAction.onClicked.addListener(() => {
+  browser.sidebarAction.toggle();
+});
 

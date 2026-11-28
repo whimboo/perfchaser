@@ -44,12 +44,12 @@ class FirefoxExtensionHelper {
     return this.#internalId;
   }
 
-  get popupUrl() {
+  get optionsUrl() {
     if (!this.#driver) {
       throw new Error(`No driver created yet`);
     }
 
-    return `${this.#baseUrl}/popup.html`;
+    return `${this.#baseUrl}/options.html`;
   }
 
   get sidebarUrl() {
