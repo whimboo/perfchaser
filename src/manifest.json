@@ -38,8 +38,10 @@
   },
   "browser_action": {
     "default_title": "PerfChaser",
-    "default_popup": "content/popup.html",
     "default_icon": "icons/perfchaser-32.png"
+  },
+  "options_ui": {
+    "page": "content/options.html"
   },
   "sidebar_action": {
     "default_title": "PerfChaser",

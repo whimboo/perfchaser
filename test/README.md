@@ -65,7 +65,7 @@ To debug the extension code running in Firefox (not the test code):
 1. Run tests normally: `npm test`
 2. When Firefox launches, open Browser Console: `Cmd+Shift+J` (macOS) or `Ctrl+Shift+J` (Linux/Windows)
 3. Use `console.log()` in your extension code
-4. Or open Firefox DevTools on the extension pages (sidebar.html, popup.html)
+4. Or open Firefox DevTools on the extension pages (sidebar.html, options.html)
 
 ## Performance Tests
 
@@ -185,7 +185,7 @@ describe('My Feature', function() {
   });
 
   it('should test something', async function() {
-    await helper.navigateToSidebar();
+    await driver.get(helper.sidebarUrl);
     const element = await driver.findElement(By.css('#my-element'));
     // assertions...
   });
@@ -195,8 +195,8 @@ describe('My Feature', function() {
 ### Available helper methods
 
 - `helper.init()` - Initialize Firefox with extension loaded
-- `helper.navigateToSidebar()` - Navigate to sidebar page
-- `helper.navigateToPopup()` - Navigate to popup page
+- `helper.sidebarUrl` - URL of the sidebar page
+- `helper.optionsUrl` - URL of the options page
 - `helper.takeScreenshot(name)` - Capture screenshot for debugging
 - `helper.quit()` - Close browser and cleanup
 

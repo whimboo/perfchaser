@@ -1,0 +1,17 @@
+body {
+  /* Only as wide as the content, so the panel in the sidebar can fit it */
+  display: inline-block;
+  margin: 0;
+  padding: 8px 10px;
+  font-family: sans-serif;
+  font-size: 13px;
+  background-color: transparent;
+  color: light-dark(rgb(21, 20, 26), #fbfbfe);
+  color-scheme: light dark;
+  white-space: nowrap;
+}
+
+input[type=number] {
+  width: 4em;
+  margin-inline-start: 4px;
+}

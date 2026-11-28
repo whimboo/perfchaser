@@ -1153,6 +1153,64 @@ function handleCellHover(event) {
   }
 }
 
+// Panel with the options of PerfChaser, shown below the options button in the
+// heading. It shows the options page, which is also used by about:addons.
+const optionsPanel = {
+  init() {
+    this._button = document.getElementById("options-button");
+    this._panel = document.getElementById("options-panel");
+    this._frame = document.getElementById("options-frame");
+
+    this._button.addEventListener("click", () => this.toggle());
+
+    // Close the panel when clicking outside of it.
+    document.addEventListener("click", event => {
+      if (!this._panel.hidden &&
+          !this._panel.contains(event.target) &&
+          !this._button.contains(event.target)) {
+        this.hide();
+      }
+    });
+
+    // Fit the panel to the options page once it is loaded.
+    this._frame.addEventListener("load", () => {
+      const { width, height } =
+        this._frame.contentDocument.body.getBoundingClientRect();
+      this._frame.style.width = `${Math.ceil(width)}px`;
+      this._frame.style.height = `${Math.ceil(height)}px`;
+    });
+  },
+
+  toggle() {
+    if (this._panel.hidden) {
+      this.show();
+    } else {
+      this.hide();
+    }
+  },
+
+  show() {
+    // Load the options page each time to show the current settings.
+    this._frame.src = "options.html";
+
+    const buttonRect = this._button.getBoundingClientRect();
+    this._panel.style.top = `${buttonRect.bottom + 4}px`;
+    this._panel.hidden = false;
+    this._button.setAttribute("aria-expanded", true);
+  },
+
+  // Returns true if the panel was shown.
+  hide() {
+    if (this._panel.hidden) {
+      return false;
+    }
+    this._panel.hidden = true;
+    this._button.setAttribute("aria-expanded", false);
+    this._frame.removeAttribute("src");
+    return true;
+  },
+};
+
 function initSplitter() {
   const splitter = document.getElementById("splitter");
   const processInfo = document.getElementById("process-info");
@@ -1282,9 +1340,13 @@ window.addEventListener("load", async () => {
     .addEventListener("click", clearSelection);
   document.addEventListener("keydown", ev => {
     if (ev.key == "Escape") {
-      clearSelection();
+      // Close the options first, if they are shown.
+      if (!optionsPanel.hide()) {
+        clearSelection();
+      }
     }
   });
+  optionsPanel.init();
 
   const detailTabs = document.getElementsByClassName("tablinks");
   for (tab of detailTabs) {

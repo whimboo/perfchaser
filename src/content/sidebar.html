@@ -18,6 +18,8 @@
             · <span id="selection-count"></span> selected
             <button id="selection-clear" title="Clear selection (Esc)">✕</button>
           </span>
+          <button id="options-button" title="Options" aria-label="Options"
+                  aria-haspopup="dialog" aria-expanded="false"></button>
         </h1>
         <hr/>
         <svg xmlns="http://www.w3.org/2000/svg" id="history-chart">
@@ -86,6 +88,9 @@
     </div>
 
     <div id="thread-tooltip" role="tooltip" hidden></div>
+    <div id="options-panel" role="dialog" aria-label="Options" hidden>
+      <iframe id="options-frame" title="Options"></iframe>
+    </div>
   </body>
 
 </html>
