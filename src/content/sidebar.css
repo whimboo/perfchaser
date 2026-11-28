@@ -326,24 +326,29 @@ tbody > tr[idle=true] > td {
   color: var(--text-idle);
 }
 
-tbody > tr[cpu-level=low] > td:nth-child(3) {
+/* Colorize the CPU load of processes (3rd column) and tabs (2nd column) */
+#processes tbody > tr[cpu-level=low] > td:nth-child(3),
+#pages-table tbody > tr[cpu-level=low] > td:nth-child(2) {
   color: var(--cpu-low);
 }
 
-tbody > tr[cpu-level=medium] > td:nth-child(3) {
+#processes tbody > tr[cpu-level=medium] > td:nth-child(3),
+#pages-table tbody > tr[cpu-level=medium] > td:nth-child(2) {
   color: var(--cpu-medium);
 }
 
-tbody > tr[cpu-level=high] > td:nth-child(3) {
+#processes tbody > tr[cpu-level=high] > td:nth-child(3),
+#pages-table tbody > tr[cpu-level=high] > td:nth-child(2) {
   color: var(--cpu-high);
 }
 
-tbody > tr[cpu-level=very-high] > td:nth-child(3) {
+#processes tbody > tr[cpu-level=very-high] > td:nth-child(3),
+#pages-table tbody > tr[cpu-level=very-high] > td:nth-child(2) {
   color: var(--cpu-very-high);
   font-weight: bold;
 }
 
-tbody > tr[idle=true] > td:nth-child(3) {
+#processes tbody > tr[idle=true] > td:nth-child(3) {
   color: var(--text-idle);
   font-weight: normal;
 }
@@ -571,6 +576,11 @@ tr[icon=none] .tree-icon {
 }
 
 #pages-table td:nth-child(2) {
+  width: 57px;
+  text-align: right;
+}
+
+#pages-table td:nth-child(3) {
   width: 77px;
   text-align: right;
 }
