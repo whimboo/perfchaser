@@ -353,12 +353,34 @@ function updatePagesView() {
     type.firstChild.data = page.type;
 
     row.setAttribute("active", page.tabId == activeTabId);
+    row.tabId = page.tabId;
+    row.setAttribute("has-tab", page.tabId != null);
   });
 
   while (reuseableRow) {
     var nextSibling = reuseableRow.nextSibling;
     reuseableRow.remove();
     reuseableRow = nextSibling;
+  }
+}
+
+// Select the tab, and focus its window, which a page belongs to.
+async function selectTabOfPage(event) {
+  if (!event.target.matches("td:first-child")) {
+    return;
+  }
+
+  const tabId = event.target.parentNode.tabId;
+  if (tabId == null) {
+    return;
+  }
+
+  try {
+    const tab = await browser.tabs.update(tabId, { active: true });
+    await browser.windows.update(tab.windowId, { focused: true });
+  } catch (error) {
+    // The tab might have been closed in the meantime.
+    console.error(`Failed to select tab ${tabId}: ${error.message}`);
   }
 }
 
@@ -632,6 +654,8 @@ window.addEventListener("load", async () => {
   for (const id of ["tbody-processes", "tbody-pages", "tbody-threads"]) {
     document.getElementById(id).addEventListener("mouseover", handleCellHover);
   }
+  document.getElementById("tbody-pages")
+    .addEventListener("click", selectTabOfPage);
 
   ({ cpuCount, os } = await callTaskManager("getInfo"));
 
