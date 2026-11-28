@@ -15,6 +15,10 @@ var os;
 
 // An array of objects representing information about processes.
 var processes;
+// Weights per tab to split the resources of processes between tabs.
+var tabWeights = [];
+// Estimated memory usage per tab id.
+var tabMemory = new Map();
 var processesActiveTab = [];
 var activeTabId;
 var selectedProcesses = [];
@@ -57,13 +61,47 @@ async function callTaskManager(method, ...args) {
 async function handleMessage(request) {
   switch (request.name) {
     case "process-list-updated":
-      processes = await callTaskManager("getProcessList");
+      ({ processes, tabWeights } = await callTaskManager("getProcessList"));
+      tabMemory = getTabMemory();
       // Drop selected processes which no longer exist.
       selectedProcesses = selectedProcesses.filter(
         pid => processes.some(process => process.pid == pid)
       );
       updateViews();
   }
+}
+
+function formatMemory(bytes) {
+  if (bytes > BYTES_TO_GIGABYTE) {
+    return `${(bytes / BYTES_TO_GIGABYTE).toFixed(1)} GB`;
+  }
+  return `${(bytes / BYTES_TO_MEGABYTE).toFixed(1)} MB`;
+}
+
+// Estimate the memory usage of each tab, similar to about:processes. The
+// memory of each process gets split between the tabs with frames in that
+// process, based on the weights of their frames.
+function getTabMemory() {
+  const totalWeights = new Map();
+  for (const { weights } of tabWeights) {
+    for (const [pid, weight] of Object.entries(weights)) {
+      totalWeights.set(pid, (totalWeights.get(pid) ?? 0) + weight);
+    }
+  }
+
+  const memoryByPid = new Map(
+    processes.map(process => [String(process.pid), process.memory])
+  );
+
+  const result = new Map();
+  for (const { tabId, weights } of tabWeights) {
+    let memory = 0;
+    for (const [pid, weight] of Object.entries(weights)) {
+      memory += (memoryByPid.get(pid) ?? 0) * weight / totalWeights.get(pid);
+    }
+    result.set(tabId, memory);
+  }
+  return result;
 }
 
 function filterProcesses(pids = []) {
@@ -242,11 +280,7 @@ function updateProcessesView() {
     pid.firstChild.data = process.pid;
     cpu.firstChild.data = process.cpuTotal.toFixed(1);
 
-    if (process.memory > BYTES_TO_GIGABYTE) {
-      memory.firstChild.data = `${(process.memory / BYTES_TO_GIGABYTE).toFixed(1)} GB`;
-    } else {
-      memory.firstChild.data = `${(process.memory / BYTES_TO_MEGABYTE).toFixed(1)} MB`;
-    }
+    memory.firstChild.data = formatMemory(process.memory);
 
     const active = isActiveProcess(process);
 
@@ -324,7 +358,7 @@ var pagesTree;
 
 function initPagesTree() {
   pagesTree = new TreeTable(document.getElementById("tbody-pages"), {
-    columnCount: 1,
+    columnCount: 2,
     showIcons: true,
     // Only tabs and the group of documents without a tab have children.
     getKey: page => page.isGroup ? "unassigned" : page.tabId,
@@ -333,6 +367,10 @@ function initPagesTree() {
       return `${count} ${noun}${count == 1 ? "" : "s"}`;
     },
     renderRow: (row, page) => {
+      // Only tabs have an estimated memory usage.
+      const memory = page.type == "Tab" ? tabMemory.get(page.tabId) : null;
+      row.cells[1].textContent = memory != null ? formatMemory(memory) : "";
+
       updatePageIcon(row, page);
 
       if (page.isGroup) {
@@ -446,7 +484,7 @@ function buildPagesTree(pages) {
   const sortNodes = list => {
     const nodeByItem = new Map(list.map(node => [node.item, node]));
     // Sort by label first, so entries with the same value for the selected
-    // column are ordered by label.
+    // column, e.g. frames without a memory usage, are ordered by label.
     const items = list.map(node => node.item).sort(
       (a, b) => getPageLabel(a).localeCompare(getPageLabel(b))
     );
@@ -555,6 +593,10 @@ const SORT_COLUMNS = {
   },
   pages: {
     location: { value: p => getPageLabel(p), ascending: true },
+    memory: {
+      value: p => p.type == "Tab" ? tabMemory.get(p.tabId) : undefined,
+      ascending: false,
+    },
   },
   threads: {
     name: { value: t => t.name, ascending: true },
@@ -565,7 +607,7 @@ const SORT_COLUMNS = {
 
 const sortState = {
   processes: { by: "cpu", ascending: false },
-  pages: { by: "location", ascending: true },
+  pages: { by: "memory", ascending: false },
   threads: { by: "cpu", ascending: false },
 };
 

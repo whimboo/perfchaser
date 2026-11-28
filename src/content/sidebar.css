@@ -566,6 +566,10 @@ tr[icon=none] .tree-icon {
   color: color-mix(in srgb, var(--text-primary) 60%, transparent);
 }
 
+#pages-table td:nth-child(2) {
+  width: 77px;
+  text-align: right;
+}
 
 #threads-table td:nth-child(1) {
   overflow: clip;

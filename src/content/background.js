@@ -19,6 +19,8 @@ class TaskManager extends Object {
 
     this.lastSnapshotTime;
     this.processesBuffer = [];
+    // Weights to split the resources of processes between tabs.
+    this.tabWeights = [];
 
     browser.alarms.onAlarm.addListener(this.refreshProcesses.bind(this));
     browser.runtime.onMessage.addListener(this.handleMessage.bind(this));
@@ -84,7 +86,10 @@ class TaskManager extends Object {
       case "getInfo":
         return { cpuCount: this.cpuCount, os: this.os };
       case "getProcessList":
-        return this.currentProcessList;
+        return {
+          processes: this.currentProcessList,
+          tabWeights: this.tabWeights,
+        };
       case "getHistory":
         return this.getHistory(...args);
       case "refreshProcesses":
@@ -114,7 +119,7 @@ class TaskManager extends Object {
   }
 
   async updateProcesses() {
-    const { timeStamp, processes } = await browser.processes.getProcessInfo(
+    const { timeStamp, processes, tabWeights } = await browser.processes.getProcessInfo(
       this.includeThreads,
       this.includeWindows
     );
@@ -160,6 +165,7 @@ class TaskManager extends Object {
     });
 
     this.processesBuffer.push(mappedProcesses);
+    this.tabWeights = tabWeights;
     if (this.processesBuffer.length > MAX_BUFFER_ENTRIES) {
       this.processesBuffer.splice(0, 1);
     }
