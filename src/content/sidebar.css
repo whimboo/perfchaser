@@ -443,7 +443,6 @@ td:last-child {
 }
 
 #processes table td:nth-child(1) {
-  position: relative;
   overflow: clip;
   min-width: 110px;
   text-align: left;
@@ -667,12 +666,38 @@ tr[icon=none] .tree-icon {
   display: none;
 }
 
-/* In the process table the button is shown at the end of the name cell */
-#processes .profile-button {
-  position: absolute;
-  inset-inline-end: 4px;
-  top: 50%;
-  transform: translateY(-50%);
+/* In the process table the name gets shortened to make room for the
+   buttons, which are only shown when hovering over a row. */
+.process-cell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  /* The height of the buttons, so rows don't change when they get shown */
+  min-height: 16px;
+}
+
+.process-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#processes .profile-button,
+#processes .kill-button {
+  display: none;
+  flex: none;
+  margin-inline-start: 6px;
+  visibility: visible;
+}
+
+#processes tr:hover:not([killing=true]) .profile-button,
+#processes tr:hover:not([killing=true]) .kill-button:not([hidden]),
+#processes .profile-button:focus-visible,
+#processes .kill-button:focus-visible,
+#processes .profile-button[data-state=running] {
+  display: block;
 }
 
 /* In the pages tree keep a gap to the label, and show it at the end */
@@ -718,4 +743,47 @@ tbody > tr[selected=true] .profile-button {
   to {
     opacity: 0.3;
   }
+}
+
+/* Button to kill a process, with the close icon of Firefox like in
+   about:processes */
+.kill-button {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background-color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+  mask: url("../icons/close.svg") center / 12px no-repeat;
+  cursor: pointer;
+  visibility: hidden;
+}
+
+.kill-button[hidden] {
+  display: none;
+}
+
+tr:hover .kill-button,
+.kill-button:focus-visible {
+  visibility: visible;
+}
+
+.kill-button:hover {
+  background-color: #e22850;
+}
+
+tbody > tr[selected=true] .kill-button {
+  background-color: var(--text-selected);
+}
+
+/* Process which is being killed */
+tbody > tr[killing=true] > td {
+  color: var(--text-idle);
+  text-decoration: line-through;
+}
+
+/* No actions for a process which is being killed */
+tr[killing=true] .kill-button,
+tr[killing=true] .profile-button {
+  display: none;
 }

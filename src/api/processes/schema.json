@@ -84,6 +84,19 @@
                 "description": "Get the state of the profiler, and the session started via profileProcesses()",
                 "parameters": [],
                 "async": true
+            },
+            {
+                "name": "killProcess",
+                "type": "function",
+                "description": "Kill the specified child process of Firefox, after unloading the tabs with documents in it",
+                "parameters": [
+                    {
+                        "name": "pid",
+                        "type": "integer",
+                        "description": "The id of the process to kill"
+                    }
+                ],
+                "async": true
             }
         ]
     }
