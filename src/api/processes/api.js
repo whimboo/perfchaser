@@ -19,13 +19,21 @@ const PROCESS_TYPES_MAP = {
 
 let tabFinder = {
   update() {
+    // Outer window ids of top-level documents mapped to their browser.
     this._map = new Map();
+    // Loaded browsers of tabs which might contain subframes.
+    this._browsers = [];
+    // Outer window ids of subframes mapped to the browser of their tab. Only
+    // built on demand, see _mapSubframes().
+    this._frameMap = null;
+
     for (let win of Services.wm.getEnumerator("navigator:browser")) {
       let tabbrowser = win.gBrowser;
       for (let browser of tabbrowser.browsers) {
         let id = browser.outerWindowID; // May be `null` if the browser isn't loaded yet
         if (id != null) {
           this._map.set(id, browser);
+          this._browsers.push(browser);
         }
       }
       if (tabbrowser.preloadedBrowser) {
@@ -38,23 +46,64 @@ let tabFinder = {
   },
 
   /**
-   * Find the tab id for a window id.
+   * Map the documents of all subframes, including cross-origin frames
+   * running in other processes, to the browser of their tab.
+   *
+   * To save resources this is only done once per update, and only when a
+   * window cannot be found as top-level document of a tab.
+   */
+  _mapSubframes() {
+    this._frameMap = new Map();
+
+    for (const browser of this._browsers) {
+      const topContext = browser.browsingContext;
+      // Skip the walk for tabs without any subframes.
+      if (!topContext?.children.length) {
+        continue;
+      }
+
+      for (const context of topContext.getAllBrowsingContextsInSubtree()) {
+        // The outer window id of a document differs from the id of its
+        // browsing context.
+        const id = context.currentWindowGlobal?.outerWindowId;
+        if (context != topContext && id != null) {
+          this._frameMap.set(id, browser);
+        }
+      }
+    }
+  },
+
+  /**
+   * Find the tab for a window id.
    *
    * This is useful e.g. for reloading or closing tabs.
    *
-   * @return tabId
-   *     The tab id, or null if it could not be found.
+   * @return {type, tab}
+   *     The type of the window ("Tab" for the top-level document of a tab,
+   *     otherwise "Frame"), and the tab, or null if it could not be found.
    */
   get(id) {
+    let browser = this._map.get(id);
+    let isSubframe = false;
+
+    if (!browser) {
+      if (!this._frameMap) {
+        this._mapSubframes();
+      }
+      browser = this._frameMap.get(id);
+      isSubframe = !!browser;
+    }
+
     let type = "Frame";
-
-    const browser = this._map.get(id);
-    const tabbrowser = browser?.getTabBrowser();
-
     let tab = null;
-    if (tabbrowser) {
-      type = "Tab";
-      tab = extensionContext.extension.tabManager.getWrapper(tabbrowser.getTabForBrowser(browser));
+
+    const tabbrowser = browser?.getTabBrowser();
+    const nativeTab = tabbrowser?.getTabForBrowser(browser);
+    if (nativeTab) {
+      tab = extensionContext.extension.tabManager.getWrapper(nativeTab);
+      if (!isSubframe) {
+        type = "Tab";
+      }
     }
 
     return { type, tab };
@@ -77,7 +126,7 @@ function updateProcessInfo(process, threads, windows) {
       const { type, tab } = tabFinder.get(win.outerWindowId);
       let displayRank;
 
-      if (tab) {
+      if (type == "Tab") {
         displayRank = 1;
       } else if (win.isProcessRoot) {
         displayRank = 2;
