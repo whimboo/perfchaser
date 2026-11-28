@@ -443,6 +443,7 @@ td:last-child {
 }
 
 #processes table td:nth-child(1) {
+  position: relative;
   overflow: clip;
   min-width: 110px;
   text-align: left;
@@ -614,6 +615,10 @@ tr[icon=none] .tree-icon {
   overflow-wrap: anywhere;
 }
 
+#thread-tooltip .tooltip-profiling {
+  color: #e22850;
+}
+
 #thread-tooltip .tooltip-summary,
 #thread-tooltip .tooltip-more {
   color: color-mix(in srgb, var(--text-primary) 60%, transparent);
@@ -640,4 +645,77 @@ tr[icon=none] .tree-icon {
 
 #thread-tooltip .tooltip-more {
   padding-inline-start: 12px;
+}
+
+/* Buttons to profile a process or the processes of a tab */
+.profile-button {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  margin-inline-start: auto;
+  padding: 0;
+  border: none;
+  background-color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+  /* The profiler icon of the Firefox DevTools, as used by about:processes */
+  mask: url("../icons/tool-profiler.svg") center / 14px no-repeat;
+  cursor: pointer;
+  visibility: hidden;
+}
+
+.profile-button[hidden] {
+  display: none;
+}
+
+/* In the process table the button is shown at the end of the name cell */
+#processes .profile-button {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* In the pages tree keep a gap to the label, and show it at the end */
+.tree-cell .profile-button {
+  box-sizing: content-box;
+  padding-inline-start: 6px;
+  mask-position: right center;
+}
+
+tr:hover .profile-button,
+.profile-button:focus-visible,
+.profile-button[data-state=running] {
+  visibility: visible;
+}
+
+.profile-button[data-state=idle]:hover {
+  background-color: var(--primary-button-background);
+}
+
+tbody > tr[selected=true] .profile-button {
+  background-color: var(--text-selected);
+}
+
+.profile-button[data-state=running] {
+  background-color: #e22850;
+  animation: profiler-pulse 0.8s ease-in-out infinite alternate;
+}
+
+/* Like about:processes mirror the icon while not profiling */
+.profile-button:not([data-state=running]) {
+  scale: -1 1;
+}
+
+.profile-button[data-state=disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@keyframes profiler-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.3;
+  }
 }
