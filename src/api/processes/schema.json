@@ -24,6 +24,19 @@
                 "async": true
             },
             {
+                "name": "getTabIcon",
+                "type": "function",
+                "description": "Get the favicon of the specified tab as data URI, if available",
+                "parameters": [
+                    {
+                        "name": "tabId",
+                        "type": "integer",
+                        "description": "The tab's id"
+                    }
+                ],
+                "async": true
+            },
+            {
                 "name": "getProcessInfo",
                 "type": "function",
                 "description": "Get information from all processes",

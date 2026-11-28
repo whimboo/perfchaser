@@ -471,15 +471,101 @@ td:last-child {
 }
 
 /* Pages which belong to a tab can be clicked to select the tab */
-#pages-table tbody tr[has-tab=true] td:nth-child(1):hover {
+#pages-table tbody tr[has-tab=true] .tree-label:hover {
   text-decoration: underline;
   cursor: pointer;
 }
 
-#pages-table td:nth-child(2) {
-  width: 65px;
-  text-align: center;
+/* Group of documents which cannot be assigned to a tab */
+#pages-table tbody tr[group=true] .tree-label {
+  font-style: italic;
+  color: color-mix(in srgb, var(--text-primary) 75%, transparent);
 }
+
+/* Tab shown only as context for frames of the selected processes */
+#pages-table tbody tr[context=true] > td {
+  color: var(--text-idle);
+}
+
+/* Tree view, see tree-table.js */
+.tree-cell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Label and number of children, aligned at their baseline */
+.tree-text {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: baseline;
+  min-width: 0;
+}
+
+/* Only shorten the label so the toggle and number of children stay visible */
+.tree-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree-toggle {
+  flex: none;
+  display: inline-block;
+  width: 14px;
+  margin: 0 2px 0 -4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+  font: inherit;
+  font-size: .8em;
+  cursor: pointer;
+  visibility: hidden;
+}
+
+tr[aria-expanded] .tree-toggle {
+  visibility: visible;
+}
+
+tr[aria-expanded=false] .tree-toggle::before {
+  content: "▸";
+}
+
+tr[aria-expanded=true] .tree-toggle::before {
+  content: "▾";
+}
+
+tr[aria-level="2"] > td:first-child {
+  padding-inline-start: 26px;
+}
+
+.tree-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 5px;
+}
+
+/* Like Firefox show its default icon for tabs without a favicon */
+tr[icon=tab] .tree-icon:not([src]) {
+  background-color: var(--text-primary);
+  mask: url("../icons/defaultFavicon.svg") center / 16px no-repeat;
+}
+
+tr[icon=none] .tree-icon {
+  display: none;
+}
+
+.tree-child-count:not(:empty) {
+  flex: none;
+  margin-inline-start: 6px;
+  font-size: .85em;
+  color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+}
+
 
 #threads-table td:nth-child(1) {
   overflow: clip;

@@ -320,57 +320,166 @@ function getPageLabel(page) {
   return page.documentURI;
 }
 
-function updatePagesView() {
-  const content = document.getElementById("tbody-pages");
-  let reuseableRow = content.firstChild;
+var pagesTree;
 
-  pages.forEach(page => {
-    let row;
-    let url;
-    let type;
+function initPagesTree() {
+  pagesTree = new TreeTable(document.getElementById("tbody-pages"), {
+    columnCount: 1,
+    showIcons: true,
+    // Only tabs and the group of documents without a tab have children.
+    getKey: page => page.isGroup ? "unassigned" : page.tabId,
+    formatChildCount: (count, page) => {
+      const noun = page.isGroup ? "document" : "frame";
+      return `${count} ${noun}${count == 1 ? "" : "s"}`;
+    },
+    renderRow: (row, page) => {
+      updatePageIcon(row, page);
 
-    if (reuseableRow) {
-      row = reuseableRow;
-      url = reuseableRow.firstChild;
-      type = url.nextSibling;
-      reuseableRow = reuseableRow.nextSibling;
+      if (page.isGroup) {
+        row.label.textContent = "Not in a tab";
+        row.title = "Documents which cannot be assigned to a tab. These are " +
+          "usually pages kept in memory for going back and forward, " +
+          "documents being unloaded, or the preloaded New Tab page.";
+      } else {
+        row.label.textContent = getPageLabel(page);
+        // Show the full URL when hovering.
+        row.title = page.documentURI;
+      }
+
+      row.tabId = page.tabId;
+      row.setAttribute("active", page.tabId != null && page.tabId == activeTabId);
+      row.setAttribute("has-tab", page.tabId != null);
+      row.setAttribute("context", !!page.isContext);
+      row.setAttribute("group", !!page.isGroup);
+    },
+  });
+}
+
+// Favicons of tabs by tab id. To avoid transferring the icons with each
+// process update, they are only requested when the icon key of a tab changes.
+const tabIconCache = new Map();
+
+function updatePageIcon(row, page) {
+  // Only tabs have an icon. Tabs without a favicon get the default icon of
+  // Firefox via CSS.
+  const isTab = page.type == "Tab";
+  row.setAttribute("icon", isTab ? "tab" : "none");
+
+  let url = "";
+  if (isTab && page.iconKey != null) {
+    const cached = tabIconCache.get(page.tabId);
+    if (cached?.key == page.iconKey) {
+      url = cached.url ?? "";
+    } else if (!cached?.pending) {
+      requestTabIcon(page.tabId, page.iconKey);
+    }
+  }
+
+  // Only update the image when needed to avoid reloading it.
+  if (row.icon.getAttribute("src") != url) {
+    if (url) {
+      row.icon.src = url;
     } else {
-      row = document.createElement("tr");
-      url = document.createElement("td");
-      url.appendChild(document.createTextNode(""));
-      row.appendChild(url);
+      row.icon.removeAttribute("src");
+    }
+  }
+}
 
-      type = document.createElement("td");
-      type.appendChild(document.createTextNode(""));
-      row.appendChild(type);
+async function requestTabIcon(tabId, key) {
+  tabIconCache.set(tabId, { key, pending: true });
+  let url = null;
+  try {
+    url = await browser.processes.getTabIcon(tabId);
+  } catch (error) {
+    // The tab might have been closed in the meantime.
+  }
+  tabIconCache.set(tabId, { key, url });
+  updatePagesView();
+}
 
-      content.appendChild(row);
+// Group the frames of each tab under the top-level document of the tab, and
+// all documents which cannot be assigned to a tab in a separate group.
+function buildPagesTree(pages) {
+  const tabNodes = new Map();
+  const nodes = [];
+  const unassigned = [];
+
+  for (const page of pages) {
+    if (page.type == "Tab" && page.tabId != null && !tabNodes.has(page.tabId)) {
+      const node = { item: page, children: [] };
+      tabNodes.set(page.tabId, node);
+      nodes.push(node);
+    }
+  }
+
+  for (const page of pages) {
+    if (tabNodes.get(page.tabId)?.item == page) {
+      continue;
     }
 
-    // Show the full URL when hovering.
-    url.firstChild.data = getPageLabel(page);
-    row.title = page.documentURI;
-    type.firstChild.data = page.type;
+    if (page.tabId == null) {
+      unassigned.push({ item: page });
+      continue;
+    }
 
-    row.setAttribute("active", page.tabId == activeTabId);
-    row.tabId = page.tabId;
-    row.setAttribute("has-tab", page.tabId != null);
-  });
-
-  while (reuseableRow) {
-    var nextSibling = reuseableRow.nextSibling;
-    reuseableRow.remove();
-    reuseableRow = nextSibling;
+    let tabNode = tabNodes.get(page.tabId);
+    if (!tabNode) {
+      // The document of the tab is not part of the selected processes. Show
+      // it anyway, but only as context for its frames.
+      const tabPage = getPageInfo().find(
+        p => p.type == "Tab" && p.tabId == page.tabId
+      );
+      tabNode = {
+        item: {
+          ...(tabPage ?? { documentURI: "", type: "Tab" }),
+          tabId: page.tabId,
+          isContext: true,
+        },
+        children: [],
+      };
+      tabNodes.set(page.tabId, tabNode);
+      nodes.push(tabNode);
+    }
+    tabNode.children.push({ item: page });
   }
+
+  const sortNodes = list => {
+    const nodeByItem = new Map(list.map(node => [node.item, node]));
+    // Sort by label first, so entries with the same value for the selected
+    // column are ordered by label.
+    const items = list.map(node => node.item).sort(
+      (a, b) => getPageLabel(a).localeCompare(getPageLabel(b))
+    );
+    return sortList("pages", items).map(item => nodeByItem.get(item));
+  };
+
+  for (const node of tabNodes.values()) {
+    node.children = sortNodes(node.children);
+  }
+
+  const tree = sortNodes(nodes);
+  // Always list the documents without a tab last.
+  if (unassigned.length) {
+    tree.push({
+      item: { isGroup: true, documentURI: "" },
+      children: sortNodes(unassigned),
+    });
+  }
+  return tree;
+}
+
+function updatePagesView() {
+  pagesTree.update(buildPagesTree(pages));
 }
 
 // Select the tab, and focus its window, which a page belongs to.
 async function selectTabOfPage(event) {
-  if (!event.target.matches("td:first-child")) {
+  const label = event.target.closest(".tree-label");
+  if (!label) {
     return;
   }
 
-  const tabId = event.target.parentNode.tabId;
+  const tabId = label.closest("tr").tabId;
   if (tabId == null) {
     return;
   }
@@ -446,7 +555,6 @@ const SORT_COLUMNS = {
   },
   pages: {
     location: { value: p => getPageLabel(p), ascending: true },
-    type: { value: p => p.displayRank, ascending: true },
   },
   threads: {
     name: { value: t => t.name, ascending: true },
@@ -457,7 +565,7 @@ const SORT_COLUMNS = {
 
 const sortState = {
   processes: { by: "cpu", ascending: false },
-  pages: { by: "type", ascending: true },
+  pages: { by: "location", ascending: true },
   threads: { by: "cpu", ascending: false },
 };
 
@@ -521,7 +629,6 @@ async function updateDetailsPane() {
   switch (selectedDetailsPane) {
     case "pages":
       pages = getPageInfo(selectedProcesses);
-      pages = sortList("pages", pages);
       updatePagesView();
       break;
 
@@ -580,19 +687,24 @@ function handleCellHover(event) {
     return;
   }
 
+  // For tree rows only the label can be truncated.
+  const label = cell.querySelector(".tree-label");
+  const element = label ?? cell;
+
   const range = document.createRange();
-  range.selectNodeContents(cell);
-  const style = getComputedStyle(cell);
-  const available = cell.clientWidth -
-    parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  range.selectNodeContents(element);
+  let available = element.clientWidth;
+  if (!label) {
+    const style = getComputedStyle(cell);
+    available -= parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+  }
   const truncated = range.getBoundingClientRect().width > available + 0.5;
+  const text = element.textContent;
 
   // Keep a tooltip of the row (e.g. the TID of a thread) visible as well.
   const rowTitle = cell.parentNode.title;
   if (truncated) {
-    cell.title = rowTitle
-      ? `${cell.textContent}\n${rowTitle}`
-      : cell.textContent;
+    cell.title = rowTitle ? `${text}\n${rowTitle}` : text;
   } else {
     cell.removeAttribute("title");
   }
@@ -651,6 +763,7 @@ function initSplitter() {
 
 window.addEventListener("load", async () => {
   initSplitter();
+  initPagesTree();
   for (const id of ["tbody-processes", "tbody-pages", "tbody-threads"]) {
     document.getElementById(id).addEventListener("mouseover", handleCellHover);
   }

@@ -17,6 +17,57 @@ const PROCESS_TYPES_MAP = {
   "webIsolated": "web content",
 };
 
+// Favicons of tabs, with a key which changes whenever the icon of a tab
+// changes. This allows the sidebar to only request icons when needed,
+// instead of transferring them with each process update.
+let tabIcons = {
+  _cache: new WeakMap(),
+  _nextKey: 1,
+
+  /**
+   * Get the favicon of a tab as data URI. Only icons which are available
+   * as data URI are returned, so no network requests are necessary.
+   */
+  getIcon(nativeTab) {
+    const image = nativeTab.image;
+    if (!image) {
+      return null;
+    }
+    if (image.startsWith("data:")) {
+      return image;
+    }
+    if (image.startsWith("moz-remote-image:")) {
+      // The URL global isn't available in this scope, so extract the
+      // wrapped image from the query string manually.
+      const query = image.slice(image.indexOf("?") + 1);
+      const param = query.split("&").find(part => part.startsWith("url="));
+      const url = param ? decodeURIComponent(param.slice(4)) : null;
+      return url?.startsWith("data:") ? url : null;
+    }
+    // E.g. chrome:// icons cannot be loaded by extension pages.
+    return null;
+  },
+
+  getKey(nativeTab) {
+    let entry = this._cache.get(nativeTab);
+    if (!entry || entry.image !== nativeTab.image) {
+      let hasIcon = false;
+      try {
+        hasIcon = !!this.getIcon(nativeTab);
+      } catch (e) {
+        // Never fail the process update because of an icon.
+        console.error("Failed to get the icon of a tab", e);
+      }
+      entry = {
+        image: nativeTab.image,
+        key: hasIcon ? this._nextKey++ : null,
+      };
+      this._cache.set(nativeTab, entry);
+    }
+    return entry.key;
+  },
+};
+
 let tabFinder = {
   update() {
     // Outer window ids of top-level documents mapped to their browser.
@@ -96,6 +147,7 @@ let tabFinder = {
 
     let type = "Frame";
     let tab = null;
+    let iconKey = null;
 
     const tabbrowser = browser?.getTabBrowser();
     const nativeTab = tabbrowser?.getTabForBrowser(browser);
@@ -103,10 +155,11 @@ let tabFinder = {
       tab = extensionContext.extension.tabManager.getWrapper(nativeTab);
       if (!isSubframe) {
         type = "Tab";
+        iconKey = tabIcons.getKey(nativeTab);
       }
     }
 
-    return { type, tab };
+    return { type, tab, iconKey };
   },
 };
 
@@ -123,7 +176,7 @@ function updateProcessInfo(process, threads, windows) {
 
   if (windows && process.windows && process.type != "extension") {
     process.windows = process.windows.map(win => {
-      const { type, tab } = tabFinder.get(win.outerWindowId);
+      const { type, tab, iconKey } = tabFinder.get(win.outerWindowId);
       let displayRank;
 
       if (type == "Tab") {
@@ -144,6 +197,8 @@ function updateProcessInfo(process, threads, windows) {
         isProcessRoot: win.isProcessRoot,
         isInProcess: win.isInProcess,
         tabId: tab?.id,
+        // Changes when the favicon of the tab changes, see getTabIcon().
+        iconKey,
         type,
         // A rank used to quickly sort windows.
         displayRank,
@@ -170,6 +225,11 @@ var processes = class extends ExtensionAPI {
       processes: {
         async getCPUInfo() {
           return Services.sysinfo.processInfo;
+        },
+
+        async getTabIcon(tabId) {
+          const tab = extensionContext.extension.tabManager.get(tabId);
+          return tabIcons.getIcon(tab.nativeTab);
         },
 
         async getProcessesForTab(tabId) {
