@@ -363,6 +363,18 @@ var processes = class extends ExtensionAPI {
           }
         },
 
+        /**
+         * Unload a tab like the "Unload Tab" command of the tab context menu.
+         * When it is the selected tab of its window, another tab gets
+         * selected before. Pages can prevent it via beforeunload handlers.
+         */
+        async unloadTab(tabId) {
+          const tab = extensionContext.extension.tabManager.get(tabId);
+          // The window of the tab wrapper, as ownerGlobal of the native tab
+          // isn't available in this scope.
+          await tab.window.gBrowser.explicitUnloadTabs([tab.nativeTab]);
+        },
+
         async getProfilerState() {
           return {
             active: Services.profiler.IsActive(),

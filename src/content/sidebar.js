@@ -21,6 +21,8 @@ var tabWeights = [];
 var tabMemory = new Map();
 // Ids of processes which are being killed.
 var killedProcesses = new Set();
+// Ids of tabs which are being unloaded.
+var unloadedTabs = new Set();
 // State of the profiler, see browser.processes.getProfilerState().
 var profilerState = { active: false, session: null };
 var processesActiveTab = [];
@@ -75,6 +77,12 @@ async function handleMessage(request) {
       for (const pid of killedProcesses) {
         if (!processes.some(process => process.pid == pid)) {
           killedProcesses.delete(pid);
+        }
+      }
+      // Unloaded tabs no longer have documents in any process.
+      for (const tabId of unloadedTabs) {
+        if (!getPageInfo().some(page => page.tabId == tabId)) {
+          unloadedTabs.delete(tabId);
         }
       }
       updateViews();
@@ -213,6 +221,54 @@ async function killProcess(event) {
     console.error(`Failed to kill process ${pid}: ${error.message}`);
     killedProcesses.delete(pid);
     updateViews();
+  }
+}
+
+function createUnloadButton() {
+  const button = document.createElement("button");
+  button.className = "unload-button";
+  button.type = "button";
+  button.addEventListener("click", unloadTab);
+  return button;
+}
+
+function updateUnloadButton(button, page) {
+  // Only tabs can be unloaded, but not as context for selected processes.
+  button.hidden = page.type != "Tab" || page.tabId == null || page.isContext;
+  button.tabId = page.tabId;
+
+  const title = `Unload tab "${getPageLabel(page)}" to free its ` +
+    "resources. It gets loaded again when selected.";
+  button.title = title;
+  button.setAttribute("aria-label", title);
+}
+
+async function unloadTab(event) {
+  // Don't select the tab of the row.
+  event.stopPropagation();
+
+  const tabId = event.currentTarget.tabId;
+  if (unloadedTabs.has(tabId)) {
+    return;
+  }
+
+  // Indicate that the tab is being unloaded until it is gone.
+  unloadedTabs.add(tabId);
+  updatePagesView();
+
+  try {
+    // Like the "Unload Tab" command this also works for the selected tab,
+    // by selecting another tab before.
+    await browser.processes.unloadTab(tabId);
+  } catch (error) {
+    console.error(`Failed to unload tab ${tabId}: ${error.message}`);
+  }
+
+  // Pages can prevent the unload, e.g. because of unsaved changes.
+  const tab = await browser.tabs.get(tabId).catch(() => null);
+  if (!tab?.discarded) {
+    unloadedTabs.delete(tabId);
+    updatePagesView();
   }
 }
 
@@ -544,8 +600,12 @@ function initPagesTree() {
 
       if (!row.profileButton) {
         row.profileButton = createProfileButton();
-        row.querySelector(".tree-cell").appendChild(row.profileButton);
+        row.unloadButton = createUnloadButton();
+        row.querySelector(".tree-cell")
+          .append(row.profileButton, row.unloadButton);
       }
+      updateUnloadButton(row.unloadButton, page);
+      row.setAttribute("unloading", unloadedTabs.has(page.tabId));
       const pids = page.type == "Tab" ? getTabPids(page.tabId) : [];
       row.profileButton.hidden = !pids.length;
       if (pids.length) {
