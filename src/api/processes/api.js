@@ -17,6 +17,12 @@ const PROCESS_TYPES_MAP = {
   "webIsolated": "web content",
 };
 
+// Weights used to split the resources of a process between the tabs with
+// frames in that process, similar to about:processes. The top-level frame of
+// a tab counts more than its subframes.
+const TOP_LEVEL_FRAME_WEIGHT = 2;
+const SUBFRAME_WEIGHT = 1;
+
 // Favicons of tabs, with a key which changes whenever the icon of a tab
 // changes. This allows the sidebar to only request icons when needed,
 // instead of transferring them with each process update.
@@ -72,11 +78,11 @@ let tabFinder = {
   update() {
     // Outer window ids of top-level documents mapped to their browser.
     this._map = new Map();
-    // Loaded browsers of tabs which might contain subframes.
-    this._browsers = [];
-    // Outer window ids of subframes mapped to the browser of their tab. Only
-    // built on demand, see _mapSubframes().
-    this._frameMap = null;
+    // Outer window ids of subframes, including cross-origin frames running in
+    // other processes, mapped to the browser of their tab.
+    this._frameMap = new Map();
+    // Per tab the weights of its frames for each process.
+    this.tabWeights = [];
 
     for (let win of Services.wm.getEnumerator("navigator:browser")) {
       let tabbrowser = win.gBrowser;
@@ -84,7 +90,7 @@ let tabFinder = {
         let id = browser.outerWindowID; // May be `null` if the browser isn't loaded yet
         if (id != null) {
           this._map.set(id, browser);
-          this._browsers.push(browser);
+          this._walkFrames(browser);
         }
       }
       if (tabbrowser.preloadedBrowser) {
@@ -97,30 +103,60 @@ let tabFinder = {
   },
 
   /**
-   * Map the documents of all subframes, including cross-origin frames
-   * running in other processes, to the browser of their tab.
-   *
-   * To save resources this is only done once per update, and only when a
-   * window cannot be found as top-level document of a tab.
+   * Walk all frames of a tab once to map its subframes to the tab, and to
+   * collect the weights of the frames per process.
    */
-  _mapSubframes() {
-    this._frameMap = new Map();
+  _walkFrames(browser) {
+    const topContext = browser.browsingContext;
+    if (!topContext) {
+      return;
+    }
 
-    for (const browser of this._browsers) {
-      const topContext = browser.browsingContext;
-      // Skip the walk for tabs without any subframes.
-      if (!topContext?.children.length) {
-        continue;
+    const weights = {};
+    const addWeight = (context, weight) => {
+      // Frames in the parent process report -1 as pid.
+      const pid = context.currentWindowGlobal?.osPid;
+      if (pid != null && pid >= 0) {
+        weights[pid] = (weights[pid] ?? 0) + weight;
       }
+    };
 
+    addWeight(topContext, TOP_LEVEL_FRAME_WEIGHT);
+
+    // Only walk the subtree of tabs which have subframes.
+    if (topContext.children.length) {
       for (const context of topContext.getAllBrowsingContextsInSubtree()) {
+        if (context == topContext) {
+          continue;
+        }
+        addWeight(context, SUBFRAME_WEIGHT);
+
         // The outer window id of a document differs from the id of its
         // browsing context.
         const id = context.currentWindowGlobal?.outerWindowId;
-        if (context != topContext && id != null) {
+        if (id != null) {
           this._frameMap.set(id, browser);
         }
       }
+    }
+
+    const tabId = this._getTabId(browser);
+    if (tabId != null && Object.keys(weights).length) {
+      this.tabWeights.push({ tabId, weights });
+    }
+  },
+
+  _getTabId(browser) {
+    const nativeTab = browser.getTabBrowser()?.getTabForBrowser(browser);
+    if (!nativeTab) {
+      return null;
+    }
+
+    try {
+      return extensionContext.extension.tabManager.getWrapper(nativeTab).id;
+    } catch (e) {
+      // The tab is not accessible, e.g. a private tab without permission.
+      return null;
     }
   },
 
@@ -138,9 +174,6 @@ let tabFinder = {
     let isSubframe = false;
 
     if (!browser) {
-      if (!this._frameMap) {
-        this._mapSubframes();
-      }
       browser = this._frameMap.get(id);
       isSubframe = !!browser;
     }
@@ -257,6 +290,8 @@ var processes = class extends ExtensionAPI {
 
           return {
             processes,
+            // Weights to split the resources of processes between tabs.
+            tabWeights: windows ? tabFinder.tabWeights : [],
             timeStamp,
           }
         },
