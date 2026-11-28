@@ -17,8 +17,9 @@ var os;
 var processes;
 // Weights per tab to split the resources of processes between tabs.
 var tabWeights = [];
-// Estimated memory usage per tab id.
+// Estimated memory usage and CPU load per tab id.
 var tabMemory = new Map();
+var tabCpu = new Map();
 // Ids of processes which are being killed.
 var killedProcesses = new Set();
 // Ids of tabs which are being unloaded.
@@ -68,7 +69,8 @@ async function handleMessage(request) {
   switch (request.name) {
     case "process-list-updated":
       ({ processes, tabWeights } = await callTaskManager("getProcessList"));
-      tabMemory = getTabMemory();
+      tabMemory = getTabShares(process => process.memory);
+      tabCpu = getTabShares(process => process.cpuTotal);
       await refreshProfilerState();
       // Drop selected and killed processes which no longer exist.
       selectedProcesses = selectedProcesses.filter(
@@ -278,10 +280,10 @@ function getTabPids(tabId) {
   return entry ? Object.keys(entry.weights).map(Number) : [];
 }
 
-// Estimate the memory usage of each tab, similar to about:processes. The
-// memory of each process gets split between the tabs with frames in that
-// process, based on the weights of their frames.
-function getTabMemory() {
+// Estimate a resource usage of each tab, similar to about:processes. The
+// value of each process, e.g. its memory or CPU load, gets split between the
+// tabs with frames in that process, based on the weights of their frames.
+function getTabShares(getValue) {
   const totalWeights = new Map();
   for (const { weights } of tabWeights) {
     for (const [pid, weight] of Object.entries(weights)) {
@@ -289,17 +291,17 @@ function getTabMemory() {
     }
   }
 
-  const memoryByPid = new Map(
-    processes.map(process => [String(process.pid), process.memory])
+  const valueByPid = new Map(
+    processes.map(process => [String(process.pid), getValue(process)])
   );
 
   const result = new Map();
   for (const { tabId, weights } of tabWeights) {
-    let memory = 0;
+    let share = 0;
     for (const [pid, weight] of Object.entries(weights)) {
-      memory += (memoryByPid.get(pid) ?? 0) * weight / totalWeights.get(pid);
+      share += (valueByPid.get(pid) ?? 0) * weight / totalWeights.get(pid);
     }
-    result.set(tabId, memory);
+    result.set(tabId, share);
   }
   return result;
 }
@@ -583,7 +585,7 @@ var pagesTree;
 
 function initPagesTree() {
   pagesTree = new TreeTable(document.getElementById("tbody-pages"), {
-    columnCount: 2,
+    columnCount: 3,
     showIcons: true,
     // Only tabs and the group of documents without a tab have children.
     getKey: page => page.isGroup ? "unassigned" : page.tabId,
@@ -592,9 +594,19 @@ function initPagesTree() {
       return `${count} ${noun}${count == 1 ? "" : "s"}`;
     },
     renderRow: (row, page) => {
-      // Only tabs have an estimated memory usage.
-      const memory = page.type == "Tab" ? tabMemory.get(page.tabId) : null;
-      row.cells[1].textContent = memory != null ? formatMemory(memory) : "";
+      // Only tabs have an estimated CPU load and memory usage.
+      const isTab = page.type == "Tab";
+      const cpu = isTab ? tabCpu.get(page.tabId) : null;
+      const memory = isTab ? tabMemory.get(page.tabId) : null;
+      row.cells[1].textContent = cpu != null ? formatCpu(cpu) : "";
+      // Colorize the CPU load like for processes, but not for tabs which are
+      // only shown as context for the selected processes.
+      if (cpu != null && !page.isContext) {
+        row.setAttribute("cpu-level", getCpuLevel(cpu));
+      } else {
+        row.removeAttribute("cpu-level");
+      }
+      row.cells[2].textContent = memory != null ? formatMemory(memory) : "";
 
       updatePageIcon(row, page);
 
@@ -979,6 +991,10 @@ const SORT_COLUMNS = {
   },
   pages: {
     location: { value: p => getPageLabel(p), ascending: true },
+    cpu: {
+      value: p => p.type == "Tab" ? tabCpu.get(p.tabId) : undefined,
+      ascending: false,
+    },
     memory: {
       value: p => p.type == "Tab" ? tabMemory.get(p.tabId) : undefined,
       ascending: false,
@@ -993,7 +1009,7 @@ const SORT_COLUMNS = {
 
 const sortState = {
   processes: { by: "cpu", ascending: false },
-  pages: { by: "memory", ascending: false },
+  pages: { by: "cpu", ascending: false },
   threads: { by: "cpu", ascending: false },
 };
 
