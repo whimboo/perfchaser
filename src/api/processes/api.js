@@ -2,9 +2,20 @@ const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
   E10SUtils: "resource://gre/modules/E10SUtils.sys.mjs",
+  setTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
+// Like about:processes import the whole module, which only exports functions.
+ChromeUtils.defineLazyGetter(lazy, "ProfilerPopupBackground", () =>
+  ChromeUtils.importESModule(
+    "resource://devtools/client/performance-new/shared/background.sys.mjs"
+  )
+);
+
 let extensionContext;
+
+// The profiling session started via profileProcesses(), if any.
+let profilerSession = null;
 
 // From: dom/chrome-webidl/ChromeUtils.webidl
 const PROCESS_TYPES_MAP = {
@@ -258,6 +269,60 @@ var processes = class extends ExtensionAPI {
       processes: {
         async getCPUInfo() {
           return Services.sysinfo.processInfo;
+        },
+
+        /**
+         * Profile the given processes, similar to about:processes. After the
+         * duration configured for about:processes the profile gets captured
+         * and opened in the Firefox Profiler.
+         *
+         * @return The started session, or null if the profiler is already
+         *     running.
+         */
+        async profileProcesses(pids, key = null) {
+          if (Services.profiler.IsActive()) {
+            return null;
+          }
+
+          const duration = Math.max(
+            1,
+            Services.prefs.getIntPref("toolkit.aboutProcesses.profileDuration", 5)
+          );
+
+          Services.profiler.StartProfiler(
+            10000000,
+            1,
+            ["default", "ipcmessages", "power"],
+            pids.map(pid => `pid:${pid}`)
+          );
+
+          profilerSession = {
+            key,
+            pids,
+            endTime: Date.now() + duration * 1000,
+          };
+
+          // Capture the profile in the parent process, so that it doesn't
+          // depend on the sidebar to still be open.
+          lazy.setTimeout(async () => {
+            try {
+              await lazy.ProfilerPopupBackground.captureProfile("aboutprofiling");
+            } catch (e) {
+              console.error("Failed to capture the profile", e);
+              Services.profiler.StopProfiler();
+            } finally {
+              profilerSession = null;
+            }
+          }, duration * 1000);
+
+          return profilerSession;
+        },
+
+        async getProfilerState() {
+          return {
+            active: Services.profiler.IsActive(),
+            session: profilerSession,
+          };
         },
 
         async getTabIcon(tabId) {

@@ -55,6 +55,35 @@
                     }
                 ],
                 "async": true
+            },
+            {
+                "name": "profileProcesses",
+                "type": "function",
+                "description": "Profile the specified processes and open the profile in the Firefox Profiler",
+                "parameters": [
+                    {
+                        "name": "pids",
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "description": "The ids of the processes to profile"
+                    },
+                    {
+                        "name": "key",
+                        "type": "string",
+                        "optional": true,
+                        "description": "A key to identify the profiling session"
+                    }
+                ],
+                "async": true
+            },
+            {
+                "name": "getProfilerState",
+                "type": "function",
+                "description": "Get the state of the profiler, and the session started via profileProcesses()",
+                "parameters": [],
+                "async": true
             }
         ]
     }

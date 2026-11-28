@@ -19,6 +19,8 @@ var processes;
 var tabWeights = [];
 // Estimated memory usage per tab id.
 var tabMemory = new Map();
+// State of the profiler, see browser.processes.getProfilerState().
+var profilerState = { active: false, session: null };
 var processesActiveTab = [];
 var activeTabId;
 var selectedProcesses = [];
@@ -63,6 +65,7 @@ async function handleMessage(request) {
     case "process-list-updated":
       ({ processes, tabWeights } = await callTaskManager("getProcessList"));
       tabMemory = getTabMemory();
+      await refreshProfilerState();
       // Drop selected processes which no longer exist.
       selectedProcesses = selectedProcesses.filter(
         pid => processes.some(process => process.pid == pid)
@@ -85,6 +88,84 @@ function formatMemory(bytes) {
     return `${(bytes / BYTES_TO_GIGABYTE).toFixed(1)} GB`;
   }
   return `${(bytes / BYTES_TO_MEGABYTE).toFixed(1)} MB`;
+}
+
+async function refreshProfilerState() {
+  try {
+    profilerState = await browser.processes.getProfilerState();
+  } catch (error) {
+    console.error(`Failed to get the profiler state: ${error.message}`);
+  }
+}
+
+function createProfileButton() {
+  const button = document.createElement("button");
+  button.className = "profile-button";
+  button.type = "button";
+  button.addEventListener("click", startProfiling);
+  return button;
+}
+
+// Update a profile button for the given processes. The key identifies the
+// row which started a profiling session.
+function updateProfileButton(button, key, label, pids) {
+  const { active, session } = profilerState;
+
+  let state, title;
+  if (session?.key == key) {
+    state = "running";
+    title = `Profiling ${label}. The profile opens in the Firefox Profiler ` +
+      "when done.";
+  } else if (active) {
+    state = "disabled";
+    title = "The profiler is already running.";
+  } else {
+    state = "idle";
+    title = `Profile ${label} for a few seconds.`;
+  }
+
+  button.dataset.state = state;
+  button.dataset.key = key;
+  button.pids = pids;
+  button.title = title;
+  button.setAttribute("aria-label", title);
+  // Use aria-disabled instead of disabled to keep the tooltip working.
+  button.setAttribute("aria-disabled", state != "idle");
+}
+
+async function startProfiling(event) {
+  // Don't select the process or the tab of the row.
+  event.stopPropagation();
+
+  const button = event.currentTarget;
+  if (button.dataset.state != "idle") {
+    return;
+  }
+
+  try {
+    const session = await browser.processes.profileProcesses(
+      button.pids,
+      button.dataset.key
+    );
+    if (session) {
+      // Update the buttons once the profile has been captured.
+      setTimeout(async () => {
+        await refreshProfilerState();
+        updateViews();
+      }, session.endTime - Date.now() + 1000);
+    }
+  } catch (error) {
+    console.error(`Failed to start the profiler: ${error.message}`);
+  }
+
+  await refreshProfilerState();
+  updateViews();
+}
+
+// Ids of the processes with frames of the given tab.
+function getTabPids(tabId) {
+  const entry = tabWeights.find(entry => entry.tabId == tabId);
+  return entry ? Object.keys(entry.weights).map(Number) : [];
 }
 
 // Estimate the memory usage of each tab, similar to about:processes. The
@@ -271,6 +352,8 @@ function updateProcessesView() {
       row = document.createElement("tr");
       type = document.createElement("td");
       type.appendChild(document.createTextNode(""));
+      row.profileButton = createProfileButton();
+      type.appendChild(row.profileButton);
       row.appendChild(type);
 
       pid = document.createElement("td");
@@ -289,6 +372,12 @@ function updateProcessesView() {
     }
 
     type.firstChild.data = process.type;
+    updateProfileButton(
+      row.profileButton,
+      `process-${process.pid}`,
+      `${process.type} (PID ${process.pid})`,
+      [process.pid]
+    );
     pid.firstChild.data = process.pid;
     cpu.firstChild.data = formatCpu(process.cpuTotal);
 
@@ -389,6 +478,21 @@ function initPagesTree() {
       row.cells[1].textContent = memory != null ? formatMemory(memory) : "";
 
       updatePageIcon(row, page);
+
+      if (!row.profileButton) {
+        row.profileButton = createProfileButton();
+        row.querySelector(".tree-cell").appendChild(row.profileButton);
+      }
+      const pids = page.type == "Tab" ? getTabPids(page.tabId) : [];
+      row.profileButton.hidden = !pids.length;
+      if (pids.length) {
+        updateProfileButton(
+          row.profileButton,
+          `tab-${page.tabId}`,
+          `the processes of tab "${getPageLabel(page)}"`,
+          pids
+        );
+      }
 
       if (page.isGroup) {
         row.label.textContent = "Not in a tab";
@@ -637,6 +741,7 @@ function getThreadSummary(process) {
 // the CPU values are aligned. A native tooltip can only show plain text.
 const threadTooltip = {
   _timer: null,
+  _countdownTimer: null,
   _row: null,
 
   init() {
@@ -662,6 +767,7 @@ const threadTooltip = {
 
   hide() {
     clearTimeout(this._timer);
+    clearTimeout(this._countdownTimer);
     this._row = null;
     this._element.hidden = true;
   },
@@ -692,6 +798,18 @@ const threadTooltip = {
     };
 
     addLine("tooltip-title", `${process.type} (PID ${process.pid})`);
+
+    // Show when the process is currently profiled, also as part of a tab.
+    clearTimeout(this._countdownTimer);
+    const session = profilerState.session;
+    if (session?.pids.includes(process.pid)) {
+      const seconds = Math.ceil((session.endTime - Date.now()) / 1000);
+      addLine("tooltip-profiling", seconds > 0
+        ? `Profiling… the profile opens in ${seconds} s`
+        : "Profiling… capturing the profile");
+      // Update the countdown every second.
+      this._countdownTimer = setTimeout(() => this.refresh(), 1000);
+    }
     addLine("tooltip-summary", active
       ? `${active} active ${active == 1 ? "thread" : "threads"} out of ${total}`
       : `${total} inactive ${total == 1 ? "thread" : "threads"}`);
