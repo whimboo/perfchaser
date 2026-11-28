@@ -470,7 +470,8 @@ td:last-child {
   text-align: left;
 }
 
-#pages-table tbody td:nth-child(1):hover {
+/* Pages which belong to a tab can be clicked to select the tab */
+#pages-table tbody tr[has-tab=true] td:nth-child(1):hover {
   text-decoration: underline;
   cursor: pointer;
 }
