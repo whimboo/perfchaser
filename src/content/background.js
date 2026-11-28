@@ -62,12 +62,36 @@ class TaskManager extends Object {
     });
   }
 
-  async handleMessage(request) {
+  handleMessage(request) {
     switch (request.name) {
       case "set-update-interval":
         this.interval_process_update = request.interval;
         this.createProcessInfoAlarm();
+        break;
+
+      case "task-manager":
+        // Only return a promise for requests to respond to.
+        return this.handleRequest(request.method, request.args ?? []);
     }
+  }
+
+  // Requests from the sidebar, which cannot access the background page
+  // directly from private windows.
+  async handleRequest(method, args) {
+    await this.ready();
+
+    switch (method) {
+      case "getInfo":
+        return { cpuCount: this.cpuCount, os: this.os };
+      case "getProcessList":
+        return this.currentProcessList;
+      case "getHistory":
+        return this.getHistory(...args);
+      case "refreshProcesses":
+        return this.refreshProcesses();
+    }
+
+    throw new Error(`Unknown task manager request: ${method}`);
   }
 
   async ready() {
@@ -151,57 +175,7 @@ class TaskManager extends Object {
       }, { cpuTotal: 0 });
     });
   }
-
-  getProcessDetails(pids = []) {
-    const processes = this.currentProcessList;
-
-    const data = {
-      cpuTotal: 0,
-      pageCount: 0,
-      processCount: processes.length,
-      threadCount: 0,
-    };
-
-    return processes.reduce((val, proc) => {
-      if (pids.length == 0 || pids.includes(proc.pid)) {
-        // The following data applies only to the
-        // selected processes if there are any.
-        val.cpuTotal += proc.cpuTotal;
-        val.pageCount += proc.windows.length;
-        val.threadCount += proc.threadCount;
-      }
-
-      return val;
-    }, data);
-  }
-
-  getPageInfo(pids = []) {
-    let processes = this.currentProcessList;
-    if (pids.length > 0) {
-      processes = processes.filter(process => pids.includes(process.pid));
-    }
-
-    return processes.reduce((val, proc) => {
-      return val.concat(proc.windows);
-    }, []);
-  }
-
-  getThreadInfo(pids = []) {
-    let processes = this.currentProcessList;
-    if (pids.length > 0) {
-      processes = processes.filter(process => pids.includes(process.pid));
-    }
-
-    return processes.reduce((val, proc) => {
-      // Include the process id so threads can be assigned to their process.
-      return val.concat(proc.threads.map(thread => ({ ...thread, pid: proc.pid })));
-    }, []);
-  }
 }
 
 var taskManager = new TaskManager();
 
-async function getTaskManager() {
-  await taskManager.ready();
-  return taskManager;
-}
