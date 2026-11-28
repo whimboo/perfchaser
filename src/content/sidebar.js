@@ -6,8 +6,11 @@ const CPU_MEDIUM_THRESHOLD = 25;
 const CPU_HIGH_THRESHOLD = 75;
 const CPU_VERY_HIGH_THRESHOLD = 90;
 
-var taskManager;
 var win;
+
+// Platform information as provided by the background page.
+var cpuCount;
+var os;
 
 
 // An array of objects representing information about processes.
@@ -29,16 +32,70 @@ var historyChartHeight;
 var historyChartHeighRatio;
 var historyChartWidth;
 
-function handleMessage(request) {
+// The background page cannot be accessed directly from private windows,
+// so all data has to be requested via messages.
+async function callTaskManager(method, ...args) {
+  // The background page might not be loaded yet, e.g. when the sidebar gets
+  // restored at startup. In that case retry for a few seconds.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await browser.runtime.sendMessage({
+        name: "task-manager",
+        method,
+        args,
+      });
+    } catch (error) {
+      if (!error.message.includes("Receiving end does not exist") ||
+          attempt >= 20) {
+        throw error;
+      }
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+  }
+}
+
+async function handleMessage(request) {
   switch (request.name) {
     case "process-list-updated":
-      processes = taskManager.currentProcessList;
+      processes = await callTaskManager("getProcessList");
       // Drop selected processes which no longer exist.
       selectedProcesses = selectedProcesses.filter(
         pid => processes.some(process => process.pid == pid)
       );
       updateViews();
   }
+}
+
+function filterProcesses(pids = []) {
+  if (pids.length == 0) {
+    return processes;
+  }
+  return processes.filter(process => pids.includes(process.pid));
+}
+
+function getProcessDetails(pids = []) {
+  return filterProcesses(pids).reduce((val, proc) => {
+    val.cpuTotal += proc.cpuTotal;
+    val.pageCount += proc.windows.length;
+    val.threadCount += proc.threadCount;
+    return val;
+  }, {
+    cpuTotal: 0,
+    pageCount: 0,
+    processCount: processes.length,
+    threadCount: 0,
+  });
+}
+
+function getPageInfo(pids = []) {
+  return filterProcesses(pids).flatMap(process => process.windows);
+}
+
+function getThreadInfo(pids = []) {
+  // Include the process id so threads can be assigned to their process.
+  return filterProcesses(pids).flatMap(process =>
+    process.threads.map(thread => ({ ...thread, pid: process.pid }))
+  );
 }
 
 async function handleTabActivated(info) {
@@ -84,6 +141,11 @@ function getCpuLevel(load) {
 }
 
 function updateViews() {
+  // No data has been received yet.
+  if (!processes) {
+    return;
+  }
+
   updateHistoryChart();
   updateProcessesView();
   updateDetailsPane();
@@ -102,7 +164,7 @@ function updateHistoryChartScale() {
 }
 
 async function updateHistoryChart() {
-  const history = (await taskManager.getHistory(selectedProcesses))
+  const history = (await callTaskManager("getHistory", selectedProcesses))
     .slice(-HISTORY_CHART_ENTRIES);
 
   const chartCpuTotal = document.getElementById("chart-cpu-total");
@@ -216,7 +278,7 @@ function clearSelection() {
 }
 
 function updateSummary() {
-  const details = taskManager.getProcessDetails(selectedProcesses);
+  const details = getProcessDetails(selectedProcesses);
 
   // Indicate that the shown values only apply to the selected processes.
   const selectionInfo = document.getElementById("selection-info");
@@ -230,7 +292,7 @@ function updateSummary() {
   const pageCount = document.getElementById("page-count");
 
   // Show the load as share of the total CPU capacity.
-  const cpuLoad = details.cpuTotal / taskManager.cpuCount;
+  const cpuLoad = details.cpuTotal / cpuCount;
   cpuTotal.innerText = `${cpuLoad.toFixed(1)} %`;
   cpuTotal.setAttribute("cpu-level", getCpuLevel(cpuLoad));
 
@@ -436,13 +498,13 @@ function sort(table, by) {
 async function updateDetailsPane() {
   switch (selectedDetailsPane) {
     case "pages":
-      pages = await taskManager.getPageInfo(selectedProcesses);
+      pages = getPageInfo(selectedProcesses);
       pages = sortList("pages", pages);
       updatePagesView();
       break;
 
     case "threads":
-      threads = await taskManager.getThreadInfo(selectedProcesses);
+      threads = getThreadInfo(selectedProcesses);
       threads = sortList("threads", threads);
       updateThreadsView();
       break;
@@ -571,23 +633,25 @@ window.addEventListener("load", async () => {
     document.getElementById(id).addEventListener("mouseover", handleCellHover);
   }
 
-  const backgroundPage = await browser.runtime.getBackgroundPage();
-  taskManager = await backgroundPage.getTaskManager();
+  ({ cpuCount, os } = await callTaskManager("getInfo"));
 
-  document.documentElement.setAttribute("platform", taskManager.os);
+  document.documentElement.setAttribute("platform", os);
 
   historyChart = document.getElementById('history-chart');
   historyChartHeight = historyChart.clientHeight;
   updateHistoryChartScale();
-  historyChartHeighRatio = historyChartHeight / taskManager.cpuCount / 100;
+  historyChartHeighRatio = historyChartHeight / cpuCount / 100;
 
-  const cpuCount = document.getElementById("cpu-count");
-  const cores = taskManager.cpuCount;
-  cpuCount.innerText = `${cores} ${cores == 1 ? "core" : "cores"}`;
+  document.getElementById("cpu-count").innerText =
+    `${cpuCount} ${cpuCount == 1 ? "core" : "cores"}`;
 
   win = await browser.windows.getCurrent();
 
-  browser.runtime.onMessage.addListener(handleMessage);
+  // Don't return the promise, otherwise this page would respond to messages
+  // meant for the background page.
+  browser.runtime.onMessage.addListener(request => {
+    handleMessage(request);
+  });
   browser.tabs.onActivated.addListener(handleTabActivated);
   browser.tabs.onUpdated.addListener(handleTabUpdated, { windowId: win.id });
 
@@ -595,7 +659,7 @@ window.addEventListener("load", async () => {
   activeTabId = tabs[0].id;
   processesActiveTab = await browser.processes.getProcessesForTab(tabs[0].id);
 
-  taskManager.refreshProcesses();
+  callTaskManager("refreshProcesses");
 
   for (const table of document.querySelectorAll("table[data-sort-table]")) {
     const name = table.dataset.sortTable;
@@ -615,8 +679,8 @@ window.addEventListener("load", async () => {
     }
 
     if (
-      ev.ctrlKey && taskManager.os !== "mac" ||
-      ev.metaKey && taskManager.os == "mac"
+      ev.ctrlKey && os !== "mac" ||
+      ev.metaKey && os == "mac"
     ) {
       const index = selectedProcesses.indexOf(pid);
       if (index > -1) {
@@ -646,6 +710,11 @@ window.addEventListener("load", async () => {
 }, { once: true });
 
 window.addEventListener("resize", () => {
+  // The sidebar has not been fully initialized yet.
+  if (!historyChart) {
+    return;
+  }
+
   // Ensure the processes table keeps its minimum height.
   const processInfo = document.getElementById("process-info");
   setDetailsHeight(processInfo.offsetHeight);
