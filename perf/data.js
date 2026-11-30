@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796077782858,
+  "lastUpdate": 1796077958245,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -532,6 +532,82 @@ window.BENCHMARK_DATA = {
             "value": 787.2,
             "unit": "ms/min",
             "extra": "runs: 775.29, 787.20, 791.14\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "09a75847b5955333cd35ce4eae855e2a11a38005",
+          "message": "Show the pages as tree with the frames grouped under their tab\n\nAdd a reusable TreeTable component (tree-table.js) which renders a tree\ninto the body of an HTML table:\n\n- Only create rows for visible nodes, and reuse existing rows when the\n  tree gets updated.\n- Expand and collapse nodes via a toggle, and remember the state per\n  node. Expand or collapse all nodes by clicking with the Alt key.\n- Optionally show an icon before the label of each row.\n- Optionally show the number of children after the label, which stays\n  visible by shortening long labels with an ellipsis.\n- Use the ARIA treegrid roles and states for accessibility.\n\nUse it for the pages table:\n\n- Group the frames of each tab under the tab, collapsed by default.\n- Remove the \"Type\" column, which is no longer needed because frames are\n  listed under their tab, and sort by the page name by default.\n- Sort tabs and the frames within each tab by the selected column, and\n  by name for entries with the same value.\n- Show the favicon of tabs before their name. Only icons which are\n  available as data URI are used, so no network requests are necessary.\n  To not transfer the icons with each process update, only a key which\n  changes with the icon is included, and the sidebar requests the icon\n  via the new getTabIcon() API when the key changes.\n- Show the tab of frames from the selected processes as context, even\n  when the tab itself runs in another process.\n- Group all documents which cannot be assigned to a tab, e.g. pages in\n  the back-forward cache or the preloaded New Tab page, at the end.\n- Only select the tab when clicking on the label, and not the toggle.\n- Show the full text of a truncated label on hover, without the number\n  of children.",
+          "timestamp": "2026-11-28T13:50:40Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/09a75847b5955333cd35ce4eae855e2a11a38005"
+        },
+        "date": 1796077957742,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1096.58,
+            "unit": "ms/min",
+            "extra": "runs: 1066.81, 1096.58, 1138.85\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 980,
+            "unit": "ms/min",
+            "extra": "runs: 940.00, 980.00, 1020.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2232.9,
+            "unit": "ms/min",
+            "extra": "runs: 2277.09, 2098.72, 2232.90\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 41.41,
+            "unit": "MB",
+            "extra": "runs: 41.41, 40.85, 41.57\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 26152,
+            "unit": "/min",
+            "extra": "runs: 26144.00, 26152.00, 26152.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 3664,
+            "unit": "/min",
+            "extra": "runs: 3664.00, 3668.00, 3664.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 159.31,
+            "unit": "ms/min",
+            "extra": "runs: 156.83, 159.31, 169.42\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 120,
+            "unit": "ms/min",
+            "extra": "runs: 120.00, 120.00, 140.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 768.38,
+            "unit": "ms/min",
+            "extra": "runs: 768.38, 694.50, 770.41\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
