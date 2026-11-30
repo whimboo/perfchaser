@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796078310075,
+  "lastUpdate": 1796078318535,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -1676,6 +1676,82 @@ window.BENCHMARK_DATA = {
             "value": 695.69,
             "unit": "ms/min",
             "extra": "runs: 695.69, 714.60, 691.64\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "365cbfbe9a671153273ffa66ab26b950d7b93c9e",
+          "message": "Show the estimated memory usage per tab in the pages table\n\nSimilar to about:processes the memory of each process is split between\nthe tabs with frames in that process, based on the weights of their\nframes. The top-level frame of a tab counts twice as much as each of its\nsubframes, and frames in the parent process are not taken into account.\n\n- Walk the frames of all tabs once per process update to map subframes\n  to their tab, and to collect the weights of the frames per process.\n- Return the weights together with the process information, and send\n  both from the background page to the sidebar.\n- Add a sortable \"Memory\" column to the pages table, which shows the\n  estimated memory usage for tabs, and sort by it by default.\n- Add a helper to format memory sizes for both tables.",
+          "timestamp": "2026-11-28T14:33:43Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/365cbfbe9a671153273ffa66ab26b950d7b93c9e"
+        },
+        "date": 1796078318232,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1389.53,
+            "unit": "ms/min",
+            "extra": "runs: 1322.94, 1389.53, 1422.59\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 1190.94,
+            "unit": "ms/min",
+            "extra": "runs: 1155.25, 1190.94, 1230.23\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2009.68,
+            "unit": "ms/min",
+            "extra": "runs: 2577.03, 2009.68, 2008.59\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 73.14,
+            "unit": "MB",
+            "extra": "runs: 77.24, 73.08, 73.14\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 21656,
+            "unit": "/min",
+            "extra": "runs: 21606.00, 21656.00, 21656.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 2654,
+            "unit": "/min",
+            "extra": "runs: 2622.00, 2654.00, 2668.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 182.72,
+            "unit": "ms/min",
+            "extra": "runs: 185.73, 182.72, 181.09\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 137.65,
+            "unit": "ms/min",
+            "extra": "runs: 140.77, 137.65, 135.47\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 809.85,
+            "unit": "ms/min",
+            "extra": "runs: 809.85, 726.85, 852.75\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
           }
         ]
       }
