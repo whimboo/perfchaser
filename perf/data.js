@@ -1,0 +1,84 @@
+window.BENCHMARK_DATA = {
+  "lastUpdate": 1796052079717,
+  "repoUrl": "https://github.com/whimboo/perfchaser",
+  "entries": {
+    "PerfChaser performance (Linux)": [
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "a925cf708641a5d2ec56d5fb225acb969d61b3c9",
+          "message": "Add performance tests which run in GitHub Actions (#140)\n\nThe performance tests measure the extension from the outside, so that any\nrevision can be measured and compared with another one, even when its\nimplementation changed:\n\n- The CPU time of the extension process, its main thread, and the parent\n  process, and the memory of the extension process.\n- The number of DOM changes of the sidebar, via a mutation observer.\n- The number of IPC messages of the main thread of the extension\n  process, via the IPC markers of the profiler.\n\nEach run opens 20 tabs with two cross-origin frames each, sets the update\ninterval to 1 second, and measures with the sidebar open and closed.\nRevisions are measured alternately, and the report shows the median of\nall runs with the ratio of head to base. As timings vary between runs,\nthey only warn about possible regressions. The DOM changes only warn for\nnow as well, as they also grow with new features of the sidebar, and only\na regression of the IPC messages fails.\n\nThe tests can be run locally via \"npm run test:perf\", and run on GitHub\nfor each pull request which changes the extension, comparing it with its\nbase branch. They only run on Linux by default. To also run them on macOS\nand Windows, add the \"perf-all-platforms\" label to the pull request, or\nstart the workflow manually.\n\nTo support this, the test helper can install the extension from another\ndirectory, and turn off the verbose logging of geckodriver and Marionette.",
+          "timestamp": "2026-11-30T15:05:57Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/a925cf708641a5d2ec56d5fb225acb969d61b3c9"
+        },
+        "date": 1796052079411,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 433.1,
+            "unit": "ms/min",
+            "extra": "runs: 419.47, 433.10, 451.22\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 360,
+            "unit": "ms/min",
+            "extra": "runs: 340.00, 360.00, 380.00\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1607.81,
+            "unit": "ms/min",
+            "extra": "runs: 1562.56, 1607.81, 1706.20\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 37.02,
+            "unit": "MB",
+            "extra": "runs: 37.02, 36.98, 37.14\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 7534,
+            "unit": "/min",
+            "extra": "runs: 7534.00, 7534.00, 7534.00\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 2044,
+            "unit": "/min",
+            "extra": "runs: 2044.00, 2048.00, 2044.00\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 117.52,
+            "unit": "ms/min",
+            "extra": "runs: 117.42, 117.52, 127.51\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 80,
+            "unit": "ms/min",
+            "extra": "runs: 80.00, 80.00, 100.00\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 580.11,
+            "unit": "ms/min",
+            "extra": "runs: 475.83, 614.15, 580.11\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      }
+    ]
+  }
+}
