@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<!--
+  Charts of the stored performance results, with one chart per metric and one
+  line per platform. The "Store performance results" workflow copies this page
+  to perf/index.html on the gh-pages branch, next to the data.js file which
+  github-action-benchmark writes.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PerfChaser performance</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f9f9f7;
+      --surface: #fcfcfb;
+      --text-primary: #0b0b0b;
+      --text-secondary: #52514e;
+      --text-muted: #898781;
+      --grid: #e1e0d9;
+      --axis: #c3c2b7;
+      --border: rgba(11, 11, 11, 0.10);
+      --linux: #2a78d6;
+      --macos: #eb6834;
+      --windows: #1baf7a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --page: #0d0d0d;
+        --surface: #1a1a19;
+        --text-primary: #f0efec;
+        --text-secondary: #c3c2b7;
+        --text-muted: #898781;
+        --grid: #2c2c2a;
+        --axis: #383835;
+        --border: rgba(255, 255, 255, 0.10);
+        --linux: #3987e5;
+        --macos: #d95926;
+        --windows: #199e70;
+      }
+    }
+    body {
+      margin: 0 auto;
+      max-width: 1400px;
+      padding: 24px;
+      background: var(--page);
+      color: var(--text-primary);
+      font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    h2 { font-size: 16px; margin: 32px 0 12px; }
+    h3 { font-size: 14px; margin: 0 0 8px; }
+    p.info { color: var(--text-secondary); margin: 0; }
+    a { color: inherit; }
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .unit { color: var(--text-muted); font-weight: normal; }
+    .chart { height: 240px; position: relative; }
+    details { margin-top: 8px; color: var(--text-secondary); }
+    summary { cursor: pointer; }
+    table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+    th, td { padding: 2px 8px; text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--text-muted); font-weight: normal; }
+    tbody tr { border-top: 1px solid var(--grid); }
+  </style>
+</head>
+<body>
+  <h1>PerfChaser performance</h1>
+  <p class="info" id="info"></p>
+  <div id="charts"></div>
+
+  <script src="data.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    "use strict";
+
+    // Fixed per platform, so that a platform keeps its color and marker even
+    // if others have no results.
+    const PLATFORMS = [
+      { name: "Linux", color: "--linux", marker: "circle" },
+      { name: "macOS", color: "--macos", marker: "rect" },
+      { name: "Windows", color: "--windows", marker: "triangle" },
+    ];
+
+    // Results of the same revision stored within this time belong to the same
+    // run of the workflow. The weekly runs measure the same revision again.
+    const SAME_RUN = 6 * 60 * 60 * 1000;
+
+    const style = getComputedStyle(document.documentElement);
+    const css = name => style.getPropertyValue(name).trim();
+
+    function el(tag, props = {}, ...children) {
+      const node = document.createElement(tag);
+      Object.assign(node, props);
+      node.append(...children);
+      return node;
+    }
+
+    function format(value) {
+      if (value == null) {
+        return "–";
+      }
+      return value >= 100 ? value.toFixed(0) : value.toFixed(1);
+    }
+
+    function formatDate(time) {
+      return new Date(time).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    }
+
+    // Collect the results of all platforms into runs, ordered by time.
+    function collectRuns(data) {
+      const results = [];
+      for (const [suite, entries] of Object.entries(data.entries)) {
+        const platform = suite.match(/\(([^)]+)\)$/)?.[1] ?? suite;
+        for (const entry of entries) {
+          results.push({ platform, entry });
+        }
+      }
+      results.sort((a, b) => a.entry.date - b.entry.date);
+
+      const runs = [];
+      for (const { platform, entry } of results) {
+        let run = runs.find(run =>
+          run.commit.id == entry.commit.id &&
+          Math.abs(run.date - entry.date) < SAME_RUN &&
+          !run.platforms.has(platform));
+        if (!run) {
+          run = { commit: entry.commit, date: entry.date, platforms: new Map() };
+          runs.push(run);
+        }
+        run.platforms.set(platform, entry);
+      }
+      return runs;
+    }
+
+    // The metric names end with the scenario, e.g. ", sidebar open".
+    function splitName(name) {
+      const match = name.match(/^(.*), (sidebar (?:open|closed))$/);
+      return match
+        ? { scenario: match[2], title: match[1] }
+        : { scenario: "sidebar open", title: name };
+    }
+
+    function render(data) {
+      const runs = collectRuns(data);
+      const metrics = new Map();
+      for (const run of runs) {
+        for (const entry of run.platforms.values()) {
+          for (const bench of entry.benches) {
+            if (!metrics.has(bench.name)) {
+              metrics.set(bench.name, { name: bench.name, unit: bench.unit, ...splitName(bench.name) });
+            }
+          }
+        }
+      }
+
+      document.getElementById("info").textContent =
+        `${runs.length} run${runs.length == 1 ? "" : "s"} of the master branch, ` +
+        `last updated ${new Date(data.lastUpdate).toLocaleString()}. ` +
+        "Lower is better. Hover a point for the values of all platforms, click it to open the revision.";
+
+      const container = document.getElementById("charts");
+      const scenarios = [...new Set([...metrics.values()].map(metric => metric.scenario))];
+      for (const scenario of scenarios) {
+        const grid = el("div", { className: "grid" });
+        container.append(el("h2", { textContent: scenario[0].toUpperCase() + scenario.slice(1) }), grid);
+        for (const metric of metrics.values()) {
+          if (metric.scenario == scenario) {
+            grid.append(renderMetric(metric, runs, data.repoUrl));
+          }
+        }
+      }
+    }
+
+    function renderMetric(metric, runs, repoUrl) {
+      const value = (run, platform) =>
+        run.platforms.get(platform)?.benches.find(bench => bench.name == metric.name);
+      const platforms = PLATFORMS.filter(platform =>
+        runs.some(run => value(run, platform.name)));
+
+      const canvas = el("canvas", { role: "img", ariaLabel: `${metric.name} over time, per platform` });
+      const card = el("section", { className: "card" },
+        el("h3", {}, metric.title + " ", el("span", { className: "unit", textContent: metric.unit })),
+        el("div", { className: "chart" }, canvas),
+        renderTable(metric, runs, platforms, value));
+
+      new Chart(canvas, {
+        type: "line",
+        data: {
+          labels: runs.map(run => `${formatDate(run.date)} ${run.commit.id.slice(0, 7)}`),
+          datasets: platforms.map(platform => ({
+            label: platform.name,
+            data: runs.map(run => value(run, platform.name)?.value ?? null),
+            borderColor: css(platform.color),
+            backgroundColor: css(platform.color),
+            borderWidth: 2,
+            pointStyle: platform.marker,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointBorderColor: css("--surface"),
+            pointBorderWidth: 2,
+            spanGaps: true,
+            tension: 0,
+          })),
+        },
+        options: {
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: "index", intersect: false },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { color: css("--axis") },
+              ticks: { color: css("--text-muted"), maxRotation: 0, autoSkip: true, maxTicksLimit: 6 },
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: css("--grid") },
+              border: { display: false },
+              ticks: { color: css("--text-muted"), maxTicksLimit: 5 },
+            },
+          },
+          plugins: {
+            legend: {
+              align: "start",
+              labels: {
+                color: css("--text-secondary"),
+                usePointStyle: true,
+                boxHeight: 8,
+              },
+            },
+            tooltip: {
+              backgroundColor: css("--surface"),
+              borderColor: css("--border"),
+              borderWidth: 1,
+              titleColor: css("--text-primary"),
+              bodyColor: css("--text-primary"),
+              footerColor: css("--text-secondary"),
+              footerFont: { weight: "normal" },
+              usePointStyle: true,
+              callbacks: {
+                title: items => {
+                  const run = runs[items[0].dataIndex];
+                  return `${new Date(run.date).toLocaleString()} – ${run.commit.id.slice(0, 7)}`;
+                },
+                label: item => `${format(item.parsed.y)} ${metric.unit}  ${item.dataset.label}`,
+                footer: items => runs[items[0].dataIndex].commit.message.split("\n")[0],
+              },
+            },
+          },
+          onClick: (event, elements) => {
+            if (elements.length) {
+              const run = runs[elements[0].index];
+              window.open(run.commit.url ?? `${repoUrl}/commit/${run.commit.id}`, "_blank");
+            }
+          },
+        },
+      });
+      return card;
+    }
+
+    // The values as table, also with the values of each run, so that they
+    // are available without hovering.
+    function renderTable(metric, runs, platforms, value) {
+      const head = el("tr", {}, el("th", { textContent: "Run" }),
+        ...platforms.map(platform => el("th", { textContent: platform.name })));
+      const rows = [...runs].reverse().map(run => el("tr", {},
+        el("td", {}, el("a", {
+          href: run.commit.url,
+          textContent: `${formatDate(run.date)} ${run.commit.id.slice(0, 7)}`,
+          title: run.commit.message.split("\n")[0],
+        })),
+        ...platforms.map(platform => {
+          const bench = value(run, platform.name);
+          return el("td", { textContent: format(bench?.value), title: bench?.extra ?? "" });
+        })));
+      return el("details", {},
+        el("summary", { textContent: "Table" }),
+        el("table", {}, el("thead", {}, head), el("tbody", {}, ...rows)));
+    }
+
+    if (window.BENCHMARK_DATA && window.Chart) {
+      render(window.BENCHMARK_DATA);
+    } else {
+      document.getElementById("info").textContent = window.BENCHMARK_DATA
+        ? "The chart library could not be loaded."
+        : "There are no results yet.";
+    }
+  </script>
+</body>
+</html>

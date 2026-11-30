@@ -31,6 +31,8 @@ on:
     paths:
       - 'src/**'
       - 'test/perf/**'
+      # The page of the stored results doesn't affect the measurements.
+      - '!test/perf/charts.html'
       - 'test/helpers/**'
       - '.github/workflows/perf.yml'
   workflow_dispatch:
