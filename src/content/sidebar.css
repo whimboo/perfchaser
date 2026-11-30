@@ -476,8 +476,8 @@ td:last-child {
   cursor: pointer;
 }
 
-/* Group of documents which cannot be assigned to a tab */
-#pages-table tbody tr[group=true] .tree-label {
+/* Groups like documents without a tab, or inactive threads */
+tbody tr[group=true] .tree-label {
   font-style: italic;
   color: color-mix(in srgb, var(--text-primary) 75%, transparent);
 }
@@ -586,4 +586,58 @@ tr[icon=none] .tree-icon {
 #threads-table td:nth-child(3) {
   width: 65px;
   text-align: right;
+}
+
+/* Thread summary of a process when hovering over it */
+#thread-tooltip {
+  position: fixed;
+  z-index: 10;
+  left: 8px;
+  /* The page doesn't get narrower than its minimum width of 320px. */
+  width: min(360px, max(100vw, 320px) - 16px);
+  padding: 6px 10px;
+  border: 1px solid var(--border-primary);
+  border-radius: 4px;
+  background-color: var(--bg-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  font-size: .9em;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+#thread-tooltip[hidden] {
+  display: none;
+}
+
+#thread-tooltip .tooltip-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+#thread-tooltip .tooltip-summary,
+#thread-tooltip .tooltip-more {
+  color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+}
+
+#thread-tooltip .tooltip-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  margin: 2px 0;
+}
+
+#thread-tooltip .tooltip-name {
+  padding-inline-start: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#thread-tooltip .tooltip-cpu {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#thread-tooltip .tooltip-more {
+  padding-inline-start: 12px;
 }

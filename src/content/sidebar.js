@@ -71,6 +71,15 @@ async function handleMessage(request) {
   }
 }
 
+// Format a CPU load with one decimal. Activity which is too low to be shown
+// that way is indicated with "< 0.1", so it isn't mistaken for no activity.
+function formatCpu(load, hasActivity = load > 0) {
+  if (hasActivity && load < 0.05) {
+    return "< 0.1";
+  }
+  return load.toFixed(1);
+}
+
 function formatMemory(bytes) {
   if (bytes > BYTES_TO_GIGABYTE) {
     return `${(bytes / BYTES_TO_GIGABYTE).toFixed(1)} GB`;
@@ -116,8 +125,11 @@ function getProcessDetails(pids = []) {
     val.cpuTotal += proc.cpuTotal;
     val.pageCount += proc.windows.length;
     val.threadCount += proc.threadCount;
+    val.activeThreadCount +=
+      proc.threads.filter(thread => thread.hasActivity).length;
     return val;
   }, {
+    activeThreadCount: 0,
     cpuTotal: 0,
     pageCount: 0,
     processCount: processes.length,
@@ -162,7 +174,7 @@ function isActiveProcess(process) {
     process.isParent && !processesActiveTab.length;
 }
 
-function isActiveThread(thread) {
+function belongsToActiveTab(thread) {
   const process = processes?.find(p => p.pid == thread.pid);
   return !!process && isActiveProcess(process);
 }
@@ -278,7 +290,7 @@ function updateProcessesView() {
 
     type.firstChild.data = process.type;
     pid.firstChild.data = process.pid;
-    cpu.firstChild.data = process.cpuTotal.toFixed(1);
+    cpu.firstChild.data = formatCpu(process.cpuTotal);
 
     memory.firstChild.data = formatMemory(process.memory);
 
@@ -301,6 +313,8 @@ function updateProcessesView() {
     reuseableRow.remove();
     reuseableRow = nextSibling;
   }
+
+  threadTooltip.refresh();
 }
 
 function clearSelection() {
@@ -331,7 +345,10 @@ function updateSummary() {
   cpuTotal.setAttribute("cpu-level", getCpuLevel(cpuLoad));
 
   processCount.innerText = details.processCount;
-  threadCount.innerText = details.threadCount;
+  threadCount.innerText =
+    `${details.activeThreadCount} / ${details.threadCount}`;
+  threadCount.parentNode.title =
+    `${details.activeThreadCount} active threads out of ${details.threadCount}`;
   pageCount.innerText = details.pageCount;
 }
 
@@ -531,56 +548,184 @@ async function selectTabOfPage(event) {
   }
 }
 
+var threadsTree;
+
+function initThreadsTree() {
+  threadsTree = new TreeTable(document.getElementById("tbody-threads"), {
+    columnCount: 3,
+    // Only the group of inactive threads has children.
+    getKey: () => "inactive",
+    formatChildCount: count => `${count} ${count == 1 ? "thread" : "threads"}`,
+    renderRow: (row, thread) => {
+      const [name, pid, cpu] = row.cells;
+
+      if (thread.isGroup) {
+        row.label.textContent = "Inactive";
+        name.setAttribute("unnamed", false);
+        pid.textContent = "";
+        cpu.textContent = "";
+        row.title = "Threads which didn't use the CPU since the last update.";
+        row.setAttribute("active", false);
+        row.setAttribute("idle", true);
+        row.setAttribute("group", true);
+        return;
+      }
+
+      // Some threads don't have a name.
+      row.label.textContent = thread.name || "(unnamed)";
+      name.setAttribute("unnamed", !thread.name);
+      pid.textContent = thread.pid;
+      cpu.textContent = formatCpu(thread.cpuTotal, thread.hasActivity);
+
+      row.title = `TID: ${thread.tid}`;
+      row.setAttribute("active", belongsToActiveTab(thread));
+      row.setAttribute("idle", !thread.hasActivity);
+      row.setAttribute("group", false);
+    },
+  });
+}
+
+// List the threads with activity, and fold the inactive threads into a
+// separate group at the end.
 function updateThreadsView() {
-  const content = document.getElementById("tbody-threads");
-  let reuseableRow = content.firstChild;
+  const nodes = threads
+    .filter(thread => thread.hasActivity)
+    .map(thread => ({ item: thread }));
 
-  threads.forEach(thread => {
-    let row;
-    let type;
-    let pid;
-    let cpu;
+  const inactive = threads.filter(thread => !thread.hasActivity);
+  if (inactive.length) {
+    nodes.push({
+      item: { isGroup: true },
+      children: inactive.map(thread => ({ item: thread })),
+    });
+  }
 
-    if (reuseableRow) {
-      row = reuseableRow;
-      type = reuseableRow.firstChild;
-      pid = type.nextSibling;
-      cpu = pid.nextSibling;
-      reuseableRow = reuseableRow.nextSibling;
-    } else {
-      row = document.createElement("tr");
-      type = document.createElement("td");
-      type.appendChild(document.createTextNode(""));
-      row.appendChild(type);
+  threadsTree.update(nodes);
+}
 
-      pid = document.createElement("td");
-      pid.appendChild(document.createTextNode(""));
-      row.appendChild(pid);
+// Maximum number of thread entries in the summary of a process.
+const THREAD_SUMMARY_MAX_ENTRIES = 20;
+// Delay before showing the thread summary when hovering over a process.
+const THREAD_TOOLTIP_DELAY = 400;
 
-      cpu = document.createElement("td");
-      cpu.appendChild(document.createTextNode(""));
-      row.appendChild(cpu);
+// Summarize the threads of a process like about:processes. Threads with the
+// same name but a different number, e.g. of a thread pool, are combined.
+function getThreadSummary(process) {
+  const total = process.threads.length;
+  const active = process.threads.filter(thread => thread.hasActivity);
 
-      content.appendChild(row);
+  const groups = new Map();
+  for (const thread of active) {
+    const name = (thread.name || "(unnamed)").replace(/ ?#[0-9]+$/, "");
+    const group = groups.get(name) ?? { name, count: 0, cpu: 0 };
+    group.count++;
+    group.cpu += thread.cpuTotal;
+    groups.set(name, group);
+  }
+
+  const entries = [...groups.values()].sort((a, b) => b.cpu - a.cpu);
+  let more = 0;
+  if (entries.length > THREAD_SUMMARY_MAX_ENTRIES) {
+    more = entries.length - THREAD_SUMMARY_MAX_ENTRIES + 1;
+    entries.splice(THREAD_SUMMARY_MAX_ENTRIES - 1);
+  }
+
+  return { active: active.length, total, entries, more };
+}
+
+// Tooltip which shows the thread summary of a process as table, so that
+// the CPU values are aligned. A native tooltip can only show plain text.
+const threadTooltip = {
+  _timer: null,
+  _row: null,
+
+  init() {
+    this._element = document.getElementById("thread-tooltip");
+
+    const tbody = document.getElementById("tbody-processes");
+    tbody.addEventListener("mouseover", event => {
+      const row = event.target.closest("tr");
+      if (row && row != this._row) {
+        this._schedule(row);
+      }
+    });
+    tbody.addEventListener("mouseleave", () => this.hide());
+    document.getElementById("processes")
+      .addEventListener("scroll", () => this.hide());
+  },
+
+  _schedule(row) {
+    this.hide();
+    this._row = row;
+    this._timer = setTimeout(() => this._show(), THREAD_TOOLTIP_DELAY);
+  },
+
+  hide() {
+    clearTimeout(this._timer);
+    this._row = null;
+    this._element.hidden = true;
+  },
+
+  // Update the content when the processes got updated.
+  refresh() {
+    if (this._row && !this._element.hidden) {
+      this._show();
+    }
+  },
+
+  _show() {
+    const process = processes?.find(p => p.pid == this._row?.pid);
+    if (!process) {
+      this.hide();
+      return;
     }
 
-    // Some threads don't have a name.
-    type.firstChild.data = thread.name || "(unnamed)";
-    type.setAttribute("unnamed", !thread.name);
-    pid.firstChild.data = thread.pid;
-    cpu.firstChild.data = thread.cpuTotal.toFixed(1);
+    const { active, total, entries, more } = getThreadSummary(process);
+    const element = this._element;
+    element.replaceChildren();
 
-    row.title = `TID: ${thread.tid}`;
-    row.setAttribute("active", isActiveThread(thread));
-    row.setAttribute("idle", thread.cpuTotal == 0.0);
-  });
+    const addLine = (className, text) => {
+      const line = document.createElement("div");
+      line.className = className;
+      line.textContent = text;
+      element.appendChild(line);
+    };
 
-  while (reuseableRow) {
-    var nextSibling = reuseableRow.nextSibling;
-    reuseableRow.remove();
-    reuseableRow = nextSibling;
-  }
-}
+    addLine("tooltip-title", `${process.type} (PID ${process.pid})`);
+    addLine("tooltip-summary", active
+      ? `${active} active ${active == 1 ? "thread" : "threads"} out of ${total}`
+      : `${total} inactive ${total == 1 ? "thread" : "threads"}`);
+
+    if (entries.length) {
+      const grid = document.createElement("div");
+      grid.className = "tooltip-grid";
+      for (const { name, count, cpu } of entries) {
+        const nameCell = document.createElement("div");
+        nameCell.className = "tooltip-name";
+        nameCell.textContent = count > 1 ? `${count} × ${name}` : name;
+        const cpuCell = document.createElement("div");
+        cpuCell.className = "tooltip-cpu";
+        // All listed threads have activity.
+        cpuCell.textContent = `${formatCpu(cpu, true)} %`;
+        grid.append(nameCell, cpuCell);
+      }
+      element.appendChild(grid);
+    }
+    if (more) {
+      addLine("tooltip-more", `… and ${more} more`);
+    }
+
+    // Show below the row, or above it if there isn't enough space.
+    element.hidden = false;
+    const rowRect = this._row.getBoundingClientRect();
+    const height = element.offsetHeight;
+    let top = rowRect.bottom + 2;
+    if (top + height > window.innerHeight - 4) {
+      top = Math.max(4, rowRect.top - height - 2);
+    }
+    element.style.top = `${top}px`;
+  },
+};
 
 // Sortable columns per table with the value to sort by, and the initial
 // direction when a column gets selected for sorting.
@@ -675,8 +820,7 @@ async function updateDetailsPane() {
       break;
 
     case "threads":
-      threads = getThreadInfo(selectedProcesses);
-      threads = sortList("threads", threads);
+      threads = sortList("threads", getThreadInfo(selectedProcesses));
       updateThreadsView();
       break;
   }
@@ -806,7 +950,10 @@ function initSplitter() {
 window.addEventListener("load", async () => {
   initSplitter();
   initPagesTree();
-  for (const id of ["tbody-processes", "tbody-pages", "tbody-threads"]) {
+  initThreadsTree();
+  threadTooltip.init();
+  // The process table has its own tooltip, which includes the full name.
+  for (const id of ["tbody-pages", "tbody-threads"]) {
     document.getElementById(id).addEventListener("mouseover", handleCellHover);
   }
   document.getElementById("tbody-pages")
