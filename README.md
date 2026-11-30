@@ -57,3 +57,12 @@ There is also a npm script that builds the XPI file:
     npm run build
 
 Note: Due to the above restrictions signing the extension is not possible yet.
+
+## Running the tests
+The functional tests and the performance tests run in Firefox Nightly:
+
+    npm test
+    npm run test:perf
+
+See [test/README.md](test/README.md) for details, e.g. how to compare the
+performance with another revision.

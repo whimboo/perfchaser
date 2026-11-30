@@ -1,0 +1,68 @@
+name: Store performance results
+
+# Stores the results of the "Performance" workflow for the master branch on
+# the gh-pages branch, to show them over time and to calibrate the thresholds
+# later on.
+#
+# This is a separate workflow, so that it doesn't show up as skipped job for
+# pull requests, and so that the permission to push isn't part of a workflow
+# which runs the code of pull requests.
+
+on:
+  workflow_run:
+    workflows: [Performance]
+    types: [completed]
+    branches: [master]
+
+jobs:
+  store:
+    # Only for changes of the master branch, and the weekly run.
+    if: >-
+      github.event.workflow_run.event == 'push' ||
+      github.event.workflow_run.event == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      # To push to the gh-pages branch.
+      contents: write
+      # To download the artifacts of the "Performance" workflow.
+      actions: read
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+      # All platforms push to the same branch, so store them one after the
+      # other.
+      max-parallel: 1
+      fail-fast: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the results
+        id: download
+        # The platform might not have been measured, or its tests failed.
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: perf-results-${{ matrix.os }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Store the results
+        if: steps.download.outcome == 'success' && hashFiles('benchmark.json') != ''
+        uses: benchmark-action/github-action-benchmark@v1
+        with:
+          name: >-
+            PerfChaser performance (${{ matrix.os == 'ubuntu-latest' && 'Linux'
+            || matrix.os == 'macos-latest' && 'macOS' || 'Windows' }})
+          tool: customSmallerIsBetter
+          output-file-path: benchmark.json
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          auto-push: true
+          gh-pages-branch: gh-pages
+          benchmark-data-dir-path: perf
+          # Pull requests are compared with their base branch in the same job
+          # instead, which is more reliable than comparing with stored results
+          # from other runners and Firefox builds.
+          comment-on-alert: false
+          fail-on-alert: false

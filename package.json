@@ -5,7 +5,8 @@
     "start:firefox": "web-ext run --source-dir ./src/ --pref extensions.experiments.enabled=true",
     "test": "mocha --config test/.mocharc.json",
     "test:watch": "mocha --config test/.mocharc.json --watch",
-    "test:debug": "mocha --config test/.mocharc.json --inspect-brk"
+    "test:debug": "mocha --config test/.mocharc.json --inspect-brk",
+    "test:perf": "node test/perf/run.mjs"
   },
   "devDependencies": {
     "web-ext": "^10.8.0",

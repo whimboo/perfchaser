@@ -1,0 +1,214 @@
+name: Performance
+
+# Compares the performance of the extension of a pull request with its base
+# branch, and reports the results in the summary of the run and as comment.
+#
+# Linux runs for each pull request which changes the extension or the
+# performance tests. macOS and Windows only run on demand, when the
+# "perf-all-platforms" label is added to a pull request, or via a manual run.
+#
+# Changes of the master branch, and a weekly run to also notice changes caused
+# by Firefox Nightly, are measured on all platforms. Their results get stored
+# on the gh-pages branch by the "Store performance results" workflow, to show
+# them over time and to calibrate the thresholds later on.
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'src/**'
+      - 'test/perf/**'
+      - 'test/helpers/**'
+      - '.github/workflows/perf.yml'
+  schedule:
+    # Mondays at 04:00 UTC
+    - cron: '0 4 * * 1'
+  pull_request:
+    branches:
+      - master
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - 'src/**'
+      - 'test/perf/**'
+      - 'test/helpers/**'
+      - '.github/workflows/perf.yml'
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Branch, tag, or commit to compare with'
+        default: 'master'
+      platforms:
+        description: 'Platforms to run on'
+        type: choice
+        options: [all, linux, macos, windows]
+        default: all
+
+jobs:
+  # Determines the platforms to run on, as a job cannot be skipped based on
+  # its matrix.
+  platforms:
+    runs-on: ubuntu-latest
+    outputs:
+      os: ${{ steps.platforms.outputs.os }}
+    steps:
+      - id: platforms
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          ADDED_LABEL: ${{ github.event.label.name }}
+          HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'perf-all-platforms') }}
+          PLATFORMS: ${{ github.event.inputs.platforms }}
+        run: |
+          others='"macos-latest","windows-latest"'
+          if [ "$EVENT" = "push" ] || [ "$EVENT" = "schedule" ]; then
+            # Changes of the master branch and the weekly run cover all
+            # platforms, so that each change can be seen in the results.
+            os="\"ubuntu-latest\",$others"
+          elif [ "$EVENT" = "workflow_dispatch" ]; then
+            case "$PLATFORMS" in
+              linux) os='"ubuntu-latest"' ;;
+              macos) os='"macos-latest"' ;;
+              windows) os='"windows-latest"' ;;
+              *) os="\"ubuntu-latest\",$others" ;;
+            esac
+          elif [ "$ACTION" = "labeled" ]; then
+            # Linux already ran for the current revision.
+            if [ "$ADDED_LABEL" = "perf-all-platforms" ]; then
+              os="$others"
+            else
+              os=''
+            fi
+          elif [ "$HAS_LABEL" = "true" ]; then
+            os="\"ubuntu-latest\",$others"
+          else
+            os='"ubuntu-latest"'
+          fi
+          echo "os=[$os]" >> "$GITHUB_OUTPUT"
+
+  perf:
+    needs: platforms
+    if: needs.platforms.outputs.os != '[]'
+    permissions:
+      contents: read
+      # To post the report as a comment on the pull request.
+      pull-requests: write
+    strategy:
+      matrix:
+        os: ${{ fromJSON(needs.platforms.outputs.os) }}
+      fail-fast: false
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout the revision to test
+        uses: actions/checkout@v4
+        with:
+          path: head
+
+      # Results of the master branch are stored instead of being compared.
+      - name: Checkout the revision to compare with
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@v4
+        with:
+          path: base
+          ref: ${{ github.event.pull_request.base.sha || github.event.inputs.base }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: head/package-lock.json
+
+      - name: Set up Firefox Nightly
+        id: firefox
+        uses: browser-actions/setup-firefox@v1
+        with:
+          firefox-version: latest-nightly
+
+      - name: Install dependencies
+        working-directory: head
+        run: npm ci
+
+      # The test harness of the revision to test measures both revisions, so
+      # that both are measured the same way.
+      - name: Run the performance tests
+        shell: bash
+        working-directory: head
+        run: |
+          firefox_binary="$(command -v firefox || true)"
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            firefox_binary=/opt/hostedtoolcache/firefox/latest-nightly/x64/firefox
+            runner="xvfb-run --auto-servernum"
+          fi
+          export FIREFOX_BINARY="$firefox_binary"
+          if [ -d ../base ]; then
+            options="--base ../base/src --fail-on-regression"
+          else
+            options="--benchmark ../benchmark.json"
+          fi
+          $runner node test/perf/run.mjs \
+            --head src \
+            --runs 3 \
+            --seconds 30 \
+            --json ../perf-results.json \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            $options
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-results-${{ matrix.os }}
+          path: |
+            perf-results.json
+            benchmark.json
+          if-no-files-found: ignore
+
+      # Post the report as a comment on the pull request, and update it with
+      # each run, so that there is one comment per platform. Pull requests from
+      # forks don't get the permission, so for them the report is only part of
+      # the summary of the run.
+      - name: Comment on the pull request
+        if: >-
+          always() &&
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        env:
+          PLATFORM: ${{ matrix.os }}
+        with:
+          script: |
+            const fs = require('fs');
+            const platform = process.env.PLATFORM;
+            const marker = `<!-- perfchaser-perf-report:${platform} -->`;
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const sha = context.payload.pull_request.head.sha.slice(0, 7);
+
+            let report;
+            try {
+              report = JSON.parse(fs.readFileSync('perf-results.json', 'utf8')).report.markdown;
+            } catch (e) {
+              report = `## PerfChaser performance (${platform})\n\n` +
+                `The performance tests failed, so there are no results. See the run for details.`;
+            }
+            const body = [
+              marker,
+              report,
+              '',
+              `Measured revision ${sha}, [details of the run](${runUrl}).`,
+            ].join('\n');
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100,
+            });
+            const existing = comments.find(comment => comment.body?.startsWith(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
