@@ -2,6 +2,7 @@ const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
   E10SUtils: "resource://gre/modules/E10SUtils.sys.mjs",
+  PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
@@ -202,7 +203,13 @@ let tabFinder = {
 
     const tabId = this._getTabId(browser);
     if (tabId != null && Object.keys(weights).length) {
-      this.tabWeights.push({ tabId, weights });
+      this.tabWeights.push({
+        tabId,
+        weights,
+        // Private tabs must only be shown in private windows, and the other
+        // way around, like in about:processes.
+        isPrivate: lazy.PrivateBrowsingUtils.isBrowserPrivate(browser),
+      });
     }
   },
 
@@ -245,14 +252,24 @@ let tabFinder = {
     const tabbrowser = browser?.getTabBrowser();
     const nativeTab = tabbrowser?.getTabForBrowser(browser);
     if (nativeTab) {
-      tab = extensionContext.extension.tabManager.getWrapper(nativeTab);
+      try {
+        tab = extensionContext.extension.tabManager.getWrapper(nativeTab);
+      } catch (e) {
+        // The tab is not accessible, e.g. a private tab without permission.
+      }
       if (!isSubframe) {
         type = "Tab";
-        iconKey = tabIcons.getKey(nativeTab);
+        iconKey = tab ? tabIcons.getKey(nativeTab) : null;
       }
     }
 
-    return { type, tab, iconKey };
+    // Whether the document belongs to a private window, or null if it cannot
+    // be found in any tab.
+    const isPrivate = browser
+      ? lazy.PrivateBrowsingUtils.isBrowserPrivate(browser)
+      : null;
+
+    return { type, tab, iconKey, isPrivate };
   },
 };
 
@@ -267,9 +284,15 @@ function updateProcessInfo(process, threads, windows) {
   process.residentMemory =
     process.isParent ? process.residentSetSize : process.residentUniqueSize;
 
+  // Private web content runs in separate processes, which are marked via the
+  // origin attributes, e.g. "http://example.com^privateBrowsingId=1".
+  const processIsPrivate =
+    /\^.*privateBrowsingId=[1-9]/.test(process.origin ?? "");
+
   if (windows && process.windows && process.type != "extension") {
     process.windows = process.windows.map(win => {
-      const { type, tab, iconKey } = tabFinder.get(win.outerWindowId);
+      const { type, tab, iconKey, isPrivate } =
+        tabFinder.get(win.outerWindowId);
       let displayRank;
 
       if (type == "Tab") {
@@ -292,6 +315,13 @@ function updateProcessInfo(process, threads, windows) {
         tabId: tab?.id,
         // Changes when the favicon of the tab changes, see getTabIcon().
         iconKey,
+        // Private documents must only be shown in private windows, and the
+        // other way around, like in about:processes. For documents which are
+        // not part of a tab, e.g. in the back-forward cache, the process tells
+        // it, as private web content runs in separate processes.
+        isPrivate: isPrivate ?? (
+          processIsPrivate || win.documentURI.spec == "about:privatebrowsing"
+        ),
         type,
         // A rank used to quickly sort windows.
         displayRank,

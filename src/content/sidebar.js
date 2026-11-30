@@ -96,6 +96,8 @@ function sendPortOptions() {
     name: "set-options",
     threads: selectedDetailsPane == "threads",
     pids: selectedProcesses,
+    // Only get the documents of private or non-private windows.
+    private: browser.extension.inIncognitoContext,
   });
 }
 
