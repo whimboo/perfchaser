@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796077756963,
+  "lastUpdate": 1796077772646,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -762,6 +762,82 @@ window.BENCHMARK_DATA = {
             "value": 871.54,
             "unit": "ms/min",
             "extra": "runs: 441.18, 964.40, 871.54\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "0ef77e3704adb2d9ec1ce9ec58e14e29a366f96d",
+          "message": "Select the related tab when clicking on a page\n\n- Activate the tab, and focus its window, when clicking on the name of\n  a page or frame which belongs to a tab.\n- Only show the clickable styling for pages which belong to a tab.\n- Log an error when the tab cannot be selected, e.g. because it has\n  been closed in the meantime.",
+          "timestamp": "2026-11-28T13:21:30Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/0ef77e3704adb2d9ec1ce9ec58e14e29a366f96d"
+        },
+        "date": 1796077772010,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 889.61,
+            "unit": "ms/min",
+            "extra": "runs: 889.61, 820.27, 1394.42\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 753.35,
+            "unit": "ms/min",
+            "extra": "runs: 753.35, 693.87, 1222.28\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2119.7,
+            "unit": "ms/min",
+            "extra": "runs: 2119.70, 2072.36, 2743.23\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 66.12,
+            "unit": "MB",
+            "extra": "runs: 66.80, 64.98, 66.12\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 22486,
+            "unit": "/min",
+            "extra": "runs: 22486.00, 22486.00, 22534.00\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 3244,
+            "unit": "/min",
+            "extra": "runs: 3244.00, 3248.00, 3244.00\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 273.26,
+            "unit": "ms/min",
+            "extra": "runs: 156.94, 294.02, 273.26\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 212.89,
+            "unit": "ms/min",
+            "extra": "runs: 119.14, 236.23, 212.89\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 751.91,
+            "unit": "ms/min",
+            "extra": "runs: 462.04, 751.91, 1028.30\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
           }
         ]
       }
