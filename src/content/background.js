@@ -191,11 +191,24 @@ class TaskManager extends Object {
    * The current list of processes. As it gets copied for each request, the
    * threads, which are the biggest part of it, are only included on demand.
    */
-  getProcessList({ threads = false } = {}) {
-    const processes = threads
-      ? this.currentProcessList
-      : this.currentProcessList.map(({ threads, ...process }) => process);
-    return { processes, tabWeights: this.tabWeights };
+  getProcessList({ threads = false, private: isPrivate = false } = {}) {
+    // Like about:processes only include the documents and tabs of either
+    // private or non-private windows, so that no information leaks from
+    // private windows into non-private ones, or the other way around.
+    const processes = this.currentProcessList.map(process => {
+      const copy = {
+        ...process,
+        windows: process.windows.filter(win => win.isPrivate == isPrivate),
+      };
+      if (!threads) {
+        delete copy.threads;
+      }
+      return copy;
+    });
+    const tabWeights = this.tabWeights.filter(
+      entry => entry.isPrivate == isPrivate
+    );
+    return { processes, tabWeights };
   }
 
   // Sidebars are connected via ports, so that updates are only sent to open
@@ -205,7 +218,9 @@ class TaskManager extends Object {
       return;
     }
 
-    this.sidebarPorts.set(port, { threads: false, pids: [] });
+    // Until the sidebar tells otherwise, assume a private window, so that it
+    // never gets data of private windows unintentionally.
+    this.sidebarPorts.set(port, { threads: false, pids: [], private: true });
     port.onDisconnect.addListener(() => this.sidebarPorts.delete(port));
     port.onMessage.addListener(message => {
       if (message.name == "set-options") {
@@ -213,6 +228,7 @@ class TaskManager extends Object {
         this.sidebarPorts.set(port, {
           threads: !!message.threads,
           pids: message.pids ?? [],
+          private: !!message.private,
         });
         this.sendUpdate(port);
       }
@@ -230,7 +246,7 @@ class TaskManager extends Object {
     try {
       port.postMessage({
         name: "update",
-        ...this.getProcessList({ threads: options.threads }),
+        ...this.getProcessList(options),
         history: this.getHistory(options.pids),
         historyPids: options.pids,
         profilerState: this.profilerState,
