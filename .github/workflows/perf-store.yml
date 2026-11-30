@@ -13,13 +13,21 @@ on:
     workflows: [Performance]
     types: [completed]
     branches: [master]
+  # Only update the page if it changed, without measuring again.
+  push:
+    branches:
+      - master
+    paths:
+      - 'test/perf/charts.html'
 
 jobs:
   store:
     # Only for changes of the master branch, and the weekly run.
     if: >-
-      github.event.workflow_run.event == 'push' ||
-      github.event.workflow_run.event == 'schedule'
+      github.event_name == 'workflow_run' && (
+        github.event.workflow_run.event == 'push' ||
+        github.event.workflow_run.event == 'schedule'
+      )
     runs-on: ubuntu-latest
     permissions:
       # To push to the gh-pages branch.
@@ -72,7 +80,9 @@ jobs:
   # The action only creates the page if it doesn't exist yet.
   page:
     needs: store
-    if: always() && needs.store.result != 'skipped'
+    if: >-
+      always() &&
+      (github.event_name == 'push' || needs.store.result != 'skipped')
     runs-on: ubuntu-latest
     permissions:
       # To push to the gh-pages branch.
@@ -102,4 +112,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Update the page of the performance results"
-          git push
+          # Results might get stored at the same time.
+          for attempt in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 10
+          done
+          exit 1

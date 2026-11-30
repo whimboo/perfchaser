@@ -19,6 +19,9 @@ on:
     paths:
       - 'src/**'
       - 'test/perf/**'
+      # Changes of the page only get copied by the "Store performance
+      # results" workflow, without measuring again.
+      - '!test/perf/charts.html'
       - 'test/helpers/**'
       - '.github/workflows/perf.yml'
   schedule:
