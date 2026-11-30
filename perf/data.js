@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796077958245,
+  "lastUpdate": 1796077967427,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -914,6 +914,82 @@ window.BENCHMARK_DATA = {
             "value": 751.91,
             "unit": "ms/min",
             "extra": "runs: 462.04, 751.91, 1028.30\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "09a75847b5955333cd35ce4eae855e2a11a38005",
+          "message": "Show the pages as tree with the frames grouped under their tab\n\nAdd a reusable TreeTable component (tree-table.js) which renders a tree\ninto the body of an HTML table:\n\n- Only create rows for visible nodes, and reuse existing rows when the\n  tree gets updated.\n- Expand and collapse nodes via a toggle, and remember the state per\n  node. Expand or collapse all nodes by clicking with the Alt key.\n- Optionally show an icon before the label of each row.\n- Optionally show the number of children after the label, which stays\n  visible by shortening long labels with an ellipsis.\n- Use the ARIA treegrid roles and states for accessibility.\n\nUse it for the pages table:\n\n- Group the frames of each tab under the tab, collapsed by default.\n- Remove the \"Type\" column, which is no longer needed because frames are\n  listed under their tab, and sort by the page name by default.\n- Sort tabs and the frames within each tab by the selected column, and\n  by name for entries with the same value.\n- Show the favicon of tabs before their name. Only icons which are\n  available as data URI are used, so no network requests are necessary.\n  To not transfer the icons with each process update, only a key which\n  changes with the icon is included, and the sidebar requests the icon\n  via the new getTabIcon() API when the key changes.\n- Show the tab of frames from the selected processes as context, even\n  when the tab itself runs in another process.\n- Group all documents which cannot be assigned to a tab, e.g. pages in\n  the back-forward cache or the preloaded New Tab page, at the end.\n- Only select the tab when clicking on the label, and not the toggle.\n- Show the full text of a truncated label on hover, without the number\n  of children.",
+          "timestamp": "2026-11-28T13:50:40Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/09a75847b5955333cd35ce4eae855e2a11a38005"
+        },
+        "date": 1796077967052,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1302.02,
+            "unit": "ms/min",
+            "extra": "runs: 1372.72, 1302.02, 1069.17\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 1137.91,
+            "unit": "ms/min",
+            "extra": "runs: 1200.52, 1137.91, 941.18\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 3460.48,
+            "unit": "ms/min",
+            "extra": "runs: 3460.48, 3477.25, 3231.75\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 64.6,
+            "unit": "MB",
+            "extra": "runs: 58.51, 64.68, 64.60\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 26046,
+            "unit": "/min",
+            "extra": "runs: 26046.00, 26046.00, 26046.00\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 3248,
+            "unit": "/min",
+            "extra": "runs: 3248.00, 3244.00, 3248.00\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 242.08,
+            "unit": "ms/min",
+            "extra": "runs: 453.23, 242.08, 239.94\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 193.83,
+            "unit": "ms/min",
+            "extra": "runs: 386.30, 193.18, 193.83\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 748.99,
+            "unit": "ms/min",
+            "extra": "runs: 1411.15, 736.23, 748.99\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
           }
         ]
       }
