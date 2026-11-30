@@ -27,9 +27,9 @@ on:
   schedule:
     # Mondays at 04:00 UTC
     - cron: '0 4 * * 1'
+  # Also for pull requests based on other pull requests, which get compared
+  # with their base branch.
   pull_request:
-    branches:
-      - master
     types: [opened, synchronize, reopened, labeled]
     paths:
       - 'src/**'

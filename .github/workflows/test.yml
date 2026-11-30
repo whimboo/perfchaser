@@ -1,9 +1,8 @@
 name: Tests
 
 on:
+  # Also for pull requests based on other pull requests.
   pull_request:
-    branches:
-      - master
   push:
     branches:
       - master
