@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796078318535,
+  "lastUpdate": 1796078989469,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -684,6 +684,82 @@ window.BENCHMARK_DATA = {
             "value": 757.55,
             "unit": "ms/min",
             "extra": "runs: 757.55, 594.34, 758.88\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "365cbfbe9a671153273ffa66ab26b950d7b93c9e",
+          "message": "Show the estimated memory usage per tab in the pages table\n\nSimilar to about:processes the memory of each process is split between\nthe tabs with frames in that process, based on the weights of their\nframes. The top-level frame of a tab counts twice as much as each of its\nsubframes, and frames in the parent process are not taken into account.\n\n- Walk the frames of all tabs once per process update to map subframes\n  to their tab, and to collect the weights of the frames per process.\n- Return the weights together with the process information, and send\n  both from the background page to the sidebar.\n- Add a sortable \"Memory\" column to the pages table, which shows the\n  estimated memory usage for tabs, and sort by it by default.\n- Add a helper to format memory sizes for both tables.",
+          "timestamp": "2026-11-28T14:33:43Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/365cbfbe9a671153273ffa66ab26b950d7b93c9e"
+        },
+        "date": 1796078988669,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 849.33,
+            "unit": "ms/min",
+            "extra": "runs: 849.33, 909.06, 767.68\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 760,
+            "unit": "ms/min",
+            "extra": "runs: 760.00, 800.00, 660.00\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1607.66,
+            "unit": "ms/min",
+            "extra": "runs: 1607.66, 1813.57, 1578.93\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 44.65,
+            "unit": "MB",
+            "extra": "runs: 44.65, 44.41, 44.72\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 22860,
+            "unit": "/min",
+            "extra": "runs: 22860.00, 22860.00, 22892.00\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 3664,
+            "unit": "/min",
+            "extra": "runs: 3664.00, 3664.00, 3668.00\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 132.23,
+            "unit": "ms/min",
+            "extra": "runs: 142.46, 119.54, 132.23\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 100,
+            "unit": "ms/min",
+            "extra": "runs: 120.00, 80.00, 100.00\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 402.21,
+            "unit": "ms/min",
+            "extra": "runs: 391.94, 402.21, 436.03\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
