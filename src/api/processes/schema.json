@@ -111,6 +111,20 @@
                 ],
                 "async": true
             }
+        ],
+        "events": [
+            {
+                "name": "onProfilerStateChanged",
+                "type": "function",
+                "description": "Fired when the profiler gets started or stopped, or a profiling session started via profileProcesses() starts or ends",
+                "parameters": [
+                    {
+                        "name": "state",
+                        "type": "object",
+                        "description": "The state of the profiler, like returned by getProfilerState()"
+                    }
+                ]
+            }
         ]
     }
 ]

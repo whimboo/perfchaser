@@ -17,6 +17,55 @@ let extensionContext;
 // The profiling session started via profileProcesses(), if any.
 let profilerSession = null;
 
+// Notifies listeners of onProfilerStateChanged when the profiler gets started
+// or stopped, or a profiling session via profileProcesses() starts or ends,
+// so that the state doesn't have to be polled.
+const PROFILER_TOPICS = ["profiler-started", "profiler-stopped"];
+
+let profilerState = {
+  _listeners: new Set(),
+
+  get() {
+    return { active: Services.profiler.IsActive(), session: profilerSession };
+  },
+
+  addListener(listener) {
+    if (!this._listeners.size) {
+      for (const topic of PROFILER_TOPICS) {
+        Services.obs.addObserver(this, topic);
+      }
+    }
+    this._listeners.add(listener);
+  },
+
+  removeListener(listener) {
+    this._listeners.delete(listener);
+    if (!this._listeners.size) {
+      for (const topic of PROFILER_TOPICS) {
+        Services.obs.removeObserver(this, topic);
+      }
+    }
+  },
+
+  notify() {
+    const state = this.get();
+    for (const listener of this._listeners) {
+      listener(state);
+    }
+  },
+
+  // nsIObserver
+  observe() {
+    this.notify();
+  },
+
+  clear() {
+    for (const listener of [...this._listeners]) {
+      this.removeListener(listener);
+    }
+  },
+};
+
 // From: dom/chrome-webidl/ChromeUtils.webidl
 const PROCESS_TYPES_MAP = {
   "browser": "main process",
@@ -262,6 +311,10 @@ function updateProcessInfo(process, threads, windows) {
 }
 
 var processes = class extends ExtensionAPI {
+  onShutdown() {
+    profilerState.clear();
+  }
+
   getAPI(context) {
     extensionContext = context;
 
@@ -301,6 +354,9 @@ var processes = class extends ExtensionAPI {
             pids,
             endTime: Date.now() + duration * 1000,
           };
+          // The profiler-started notification was sent before the session
+          // was set.
+          profilerState.notify();
 
           // Capture the profile in the parent process, so that it doesn't
           // depend on the sidebar to still be open.
@@ -312,6 +368,7 @@ var processes = class extends ExtensionAPI {
               Services.profiler.StopProfiler();
             } finally {
               profilerSession = null;
+              profilerState.notify();
             }
           }, duration * 1000);
 
@@ -376,11 +433,18 @@ var processes = class extends ExtensionAPI {
         },
 
         async getProfilerState() {
-          return {
-            active: Services.profiler.IsActive(),
-            session: profilerSession,
-          };
+          return profilerState.get();
         },
+
+        onProfilerStateChanged: new ExtensionCommon.EventManager({
+          context,
+          name: "processes.onProfilerStateChanged",
+          register: fire => {
+            const listener = state => fire.async(state);
+            profilerState.addListener(listener);
+            return () => profilerState.removeListener(listener);
+          },
+        }).api(),
 
         async getTabIcon(tabId) {
           const tab = extensionContext.extension.tabManager.get(tabId);
@@ -409,6 +473,9 @@ var processes = class extends ExtensionAPI {
           for (const process of parentProcess.children) {
             processes.push(updateProcessInfo(process, threads, windows));
           }
+          // The child processes are already part of the list. Drop the raw
+          // data of them, which would otherwise be copied with each update.
+          delete parentProcess.children;
 
           return {
             processes,

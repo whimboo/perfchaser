@@ -9,6 +9,8 @@
  * The expanded state of nodes is remembered by their key. Clicking on the
  * toggle with the Alt key pressed expands or collapses all nodes.
  *
+ * Requires dom-utils.js, which only updates the DOM when values changed.
+ *
  * Usage:
  *
  *   const tree = new TreeTable(tbody, {
@@ -166,19 +168,21 @@ class TreeTable {
       const expanded = this.isExpanded(node);
 
       row.treeNode = node;
-      row.setAttribute("aria-level", level);
+      setAttr(row, "aria-level", level);
       if (childCount) {
-        row.setAttribute("aria-expanded", expanded);
-        row.toggle.setAttribute("aria-label", expanded ? "Collapse" : "Expand");
+        setAttr(row, "aria-expanded", expanded);
+        setAttr(row.toggle, "aria-label", expanded ? "Collapse" : "Expand");
       } else {
         row.removeAttribute("aria-expanded");
         row.toggle.removeAttribute("aria-label");
       }
 
-      row.childCount.textContent =
+      setText(
+        row.childCount,
         childCount && this.#options.formatChildCount
           ? this.#options.formatChildCount(childCount, node.item)
-          : "";
+          : ""
+      );
 
       this.#options.renderRow(row, node.item, { level, childCount, expanded });
 
