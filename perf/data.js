@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796072978300,
+  "lastUpdate": 1796072991047,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -306,6 +306,82 @@ window.BENCHMARK_DATA = {
             "value": 805.95,
             "unit": "ms/min",
             "extra": "runs: 385.13, 805.95, 865.06\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "a5b73f9112ee502f695db1b4bc8d9fa4780b8e9c",
+          "message": "Show all platforms in the same charts of the stored performance results (#142)\n\n* Show all platforms in the same charts of the stored performance results\n\nThe default page of github-action-benchmark shows a separate section per\nplatform, which makes it hard to compare the platforms and to see whether\na change affected all of them. The new page shows one chart per metric\nwith one line per platform, grouped by the sidebar scenario. Hovering a\npoint shows the values of all platforms for that run, and each chart has\na table with the values as well.\n\nThe page is part of the repository, and the \"Store performance results\"\nworkflow copies it to the gh-pages branch after storing the results. Pull\nrequests which only change the page don't run the performance tests.\n\n* Update the page of the performance results without measuring again\n\nChanges of the page don't affect the measurements, so a push to the\nmaster branch which only changes it no longer runs the performance tests\non all platforms. Instead the \"Store performance results\" workflow runs\ndirectly for it, and only copies the page to the gh-pages branch.\n\nAs results might get stored at the same time, the push of the page gets\nretried after rebasing.",
+          "timestamp": "2026-11-30T21:02:56Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/a5b73f9112ee502f695db1b4bc8d9fa4780b8e9c"
+        },
+        "date": 1796072990307,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 760.29,
+            "unit": "ms/min",
+            "extra": "runs: 760.29, 571.65, 841.00\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 623.81,
+            "unit": "ms/min",
+            "extra": "runs: 623.81, 455.70, 688.19\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 3861.82,
+            "unit": "ms/min",
+            "extra": "runs: 3905.37, 3122.12, 3861.82\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 62.7,
+            "unit": "MB",
+            "extra": "runs: 62.60, 62.80, 62.70\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 7566,
+            "unit": "/min",
+            "extra": "runs: 7576.00, 7566.00, 7528.00\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1868,
+            "unit": "/min",
+            "extra": "runs: 1864.00, 1872.00, 1868.00\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 236.18,
+            "unit": "ms/min",
+            "extra": "runs: 210.71, 236.18, 252.56\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 192.94,
+            "unit": "ms/min",
+            "extra": "runs: 157.92, 192.94, 204.41\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 906.25,
+            "unit": "ms/min",
+            "extra": "runs: 492.90, 906.25, 969.89\nFirefox 163.0a1 (build 20261130095155); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
           }
         ]
       }
