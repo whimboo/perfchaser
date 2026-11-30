@@ -27,10 +27,10 @@
  *   tree.update([{ item, children: [{ item }] }]);
  */
 class TreeTable {
-  #tbody;
-  #options;
   #expanded = new Map();
   #nodes = [];
+  #options;
+  #tbody;
 
   /**
    * @param {HTMLTableSectionElement} tbody

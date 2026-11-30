@@ -20,8 +20,8 @@ const PROCESS_TYPES_MAP = {
 // Weights used to split the resources of a process between the tabs with
 // frames in that process, similar to about:processes. The top-level frame of
 // a tab counts more than its subframes.
-const TOP_LEVEL_FRAME_WEIGHT = 2;
 const SUBFRAME_WEIGHT = 1;
+const TOP_LEVEL_FRAME_WEIGHT = 2;
 
 // Favicons of tabs, with a key which changes whenever the icon of a tab
 // changes. This allows the sidebar to only request icons when needed,

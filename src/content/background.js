@@ -154,8 +154,15 @@ class TaskManager extends Object {
 
         if (previousThread) {
           thread.cpuTotal = (thread.cpuTime - previousThread.cpuTime) * ratio;
+          // Like about:processes a thread has activity when it used CPU time
+          // or CPU cycles since the last update. The cycle count is only
+          // available on some platforms, but also catches short activity
+          // which isn't reflected in the CPU time.
+          thread.hasActivity = thread.cpuTime > previousThread.cpuTime ||
+            thread.cpuCycleCount > previousThread.cpuCycleCount;
         } else {
           thread.cpuTotal = 0;
+          thread.hasActivity = false;
         }
 
         return thread;
