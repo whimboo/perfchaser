@@ -150,6 +150,13 @@ results over time, e.g. to notice gradual regressions which are too
 small to be noticed in a single pull request, and the run-to-run variance,
 which can be used to calibrate the thresholds later on.
 
+The charts are available at <https://whimboo.github.io/perfchaser/perf/>,
+with one chart per metric and one line per platform. The page comes from
+`test/perf/charts.html`, which the workflow copies to the `gh-pages` branch
+after storing results, or right away when only the page changed.
+To check changes of it locally, put it next to a `data.js` file from the
+`gh-pages` branch and open it in Firefox.
+
 Pull requests are not compared with the stored results, as the hardware of
 the runners and the Firefox builds differ between runs. Measuring the base
 branch in the same job is more reliable.
