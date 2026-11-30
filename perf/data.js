@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796075310826,
+  "lastUpdate": 1796077288216,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -304,6 +304,82 @@ window.BENCHMARK_DATA = {
             "value": 559.66,
             "unit": "ms/min",
             "extra": "runs: 559.66, 555.28, 708.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "d021967c73f60c6cb5fe264bf2a7570a1733cd9e",
+          "message": "Fix sidebar not showing any data in private browsing windows\n\nExtension pages in private browsing windows cannot access the\nbackground page, so runtime.getBackgroundPage() returns null and the\nsidebar failed to initialize.\n\n- Request all data from the background page via runtime messaging,\n  which also works in private browsing windows.\n- Let the background page respond to requests for the platform\n  information, the current process list, the CPU history, and to\n  refresh the process list.\n- Compute the process details, pages and threads in the sidebar from\n  the received process list.\n- Retry requests for a few seconds when the background page is not\n  loaded yet, e.g. when the sidebar gets restored at startup.\n- Don't return a promise from the sidebar's message listener so that\n  it doesn't respond to messages meant for the background page.\n- Ignore resize events until the sidebar has been initialized.",
+          "timestamp": "2026-11-28T13:08:22Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/d021967c73f60c6cb5fe264bf2a7570a1733cd9e"
+        },
+        "date": 1796077287706,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 709.66,
+            "unit": "ms/min",
+            "extra": "runs: 711.43, 709.66, 678.97\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 620,
+            "unit": "ms/min",
+            "extra": "runs: 620.00, 620.00, 580.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2059.4,
+            "unit": "ms/min",
+            "extra": "runs: 2197.33, 2029.14, 2059.40\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 38.34,
+            "unit": "MB",
+            "extra": "runs: 38.72, 38.13, 38.34\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 22480,
+            "unit": "/min",
+            "extra": "runs: 22480.00, 22480.00, 22474.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 2044,
+            "unit": "/min",
+            "extra": "runs: 2044.00, 2044.00, 2048.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 149.7,
+            "unit": "ms/min",
+            "extra": "runs: 152.28, 148.60, 149.70\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 120,
+            "unit": "ms/min",
+            "extra": "runs: 120.00, 120.00, 120.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 664.23,
+            "unit": "ms/min",
+            "extra": "runs: 824.48, 664.23, 660.53\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
