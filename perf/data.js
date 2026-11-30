@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796070357752,
+  "lastUpdate": 1796070369713,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -152,6 +152,84 @@ window.BENCHMARK_DATA = {
             "value": 660.08,
             "unit": "ms/min",
             "extra": "runs: 660.08, 647.39, 662.58\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      }
+    ],
+    "PerfChaser performance (macOS)": [
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "227d0fe78db350ec6010fae0b5b1efebf7abddaf",
+          "message": "Use the Firefox path of the setup action for the performance tests (#141)\n\nOn Windows the Firefox found via the PATH in Git Bash lacks the \".exe\"\nextension, so geckodriver refused to start it. Use the path reported by\nthe setup action on all platforms instead, which also replaces the\nhard-coded path on Linux.",
+          "timestamp": "2026-11-30T20:15:06Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/227d0fe78db350ec6010fae0b5b1efebf7abddaf"
+        },
+        "date": 1796070369039,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 445.24,
+            "unit": "ms/min",
+            "extra": "runs: 445.24, 374.25, 638.14\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 354.52,
+            "unit": "ms/min",
+            "extra": "runs: 354.52, 280.99, 510.62\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2096.89,
+            "unit": "ms/min",
+            "extra": "runs: 2096.89, 2045.44, 2615.12\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 63.93,
+            "unit": "MB",
+            "extra": "runs: 63.37, 63.95, 63.93\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 7534,
+            "unit": "/min",
+            "extra": "runs: 7534.00, 7582.00, 7534.00\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1868,
+            "unit": "/min",
+            "extra": "runs: 1868.00, 1864.00, 1868.00\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 195.85,
+            "unit": "ms/min",
+            "extra": "runs: 111.89, 195.85, 204.99\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 156.5,
+            "unit": "ms/min",
+            "extra": "runs: 87.84, 156.50, 160.29\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 805.95,
+            "unit": "ms/min",
+            "extra": "runs: 385.13, 805.95, 865.06\nFirefox 163.0a1 (build 20261130095155); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
           }
         ]
       }
