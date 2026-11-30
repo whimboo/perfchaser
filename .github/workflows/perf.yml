@@ -137,13 +137,14 @@ jobs:
       - name: Run the performance tests
         shell: bash
         working-directory: head
+        env:
+          # The path of the installed Nightly, as the one found via the PATH
+          # might be a different Firefox, or lacks the ".exe" on Windows.
+          FIREFOX_BINARY: ${{ steps.firefox.outputs.firefox-path }}
         run: |
-          firefox_binary="$(command -v firefox || true)"
           if [ "$RUNNER_OS" = "Linux" ]; then
-            firefox_binary=/opt/hostedtoolcache/firefox/latest-nightly/x64/firefox
             runner="xvfb-run --auto-servernum"
           fi
-          export FIREFOX_BINARY="$firefox_binary"
           if [ -d ../base ]; then
             options="--base ../base/src --fail-on-regression"
           else
