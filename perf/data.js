@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796077288216,
+  "lastUpdate": 1796077310237,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -764,6 +764,82 @@ window.BENCHMARK_DATA = {
             "value": 770.65,
             "unit": "ms/min",
             "extra": "runs: 770.65, 759.73, 957.16\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "d021967c73f60c6cb5fe264bf2a7570a1733cd9e",
+          "message": "Fix sidebar not showing any data in private browsing windows\n\nExtension pages in private browsing windows cannot access the\nbackground page, so runtime.getBackgroundPage() returns null and the\nsidebar failed to initialize.\n\n- Request all data from the background page via runtime messaging,\n  which also works in private browsing windows.\n- Let the background page respond to requests for the platform\n  information, the current process list, the CPU history, and to\n  refresh the process list.\n- Compute the process details, pages and threads in the sidebar from\n  the received process list.\n- Retry requests for a few seconds when the background page is not\n  loaded yet, e.g. when the sidebar gets restored at startup.\n- Don't return a promise from the sidebar's message listener so that\n  it doesn't respond to messages meant for the background page.\n- Ignore resize events until the sidebar has been initialized.",
+          "timestamp": "2026-11-28T13:08:22Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/d021967c73f60c6cb5fe264bf2a7570a1733cd9e"
+        },
+        "date": 1796077309502,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 812.36,
+            "unit": "ms/min",
+            "extra": "runs: 790.88, 812.36, 846.37\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 661.1,
+            "unit": "ms/min",
+            "extra": "runs: 648.05, 661.10, 696.19\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1975.93,
+            "unit": "ms/min",
+            "extra": "runs: 1716.27, 2055.77, 1975.93\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 66.59,
+            "unit": "MB",
+            "extra": "runs: 69.87, 66.33, 66.59\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 22480,
+            "unit": "/min",
+            "extra": "runs: 22386.00, 22480.00, 22876.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1438,
+            "unit": "/min",
+            "extra": "runs: 1438.00, 1468.00, 1438.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 173.99,
+            "unit": "ms/min",
+            "extra": "runs: 172.63, 177.14, 173.99\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 139.56,
+            "unit": "ms/min",
+            "extra": "runs: 137.12, 142.08, 139.56\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 774.56,
+            "unit": "ms/min",
+            "extra": "runs: 900.05, 716.38, 774.56\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
           }
         ]
       }
