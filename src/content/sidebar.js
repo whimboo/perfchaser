@@ -65,30 +65,67 @@ async function callTaskManager(method, ...args) {
   }
 }
 
-async function handleMessage(request) {
-  switch (request.name) {
-    case "process-list-updated":
-      ({ processes, tabWeights } = await callTaskManager("getProcessList"));
-      tabMemory = getTabShares(process => process.memory);
-      tabCpu = getTabShares(process => process.cpuTotal);
-      await refreshProfilerState();
-      // Drop selected and killed processes which no longer exist.
-      selectedProcesses = selectedProcesses.filter(
-        pid => processes.some(process => process.pid == pid)
-      );
-      for (const pid of killedProcesses) {
-        if (!processes.some(process => process.pid == pid)) {
-          killedProcesses.delete(pid);
-        }
-      }
-      // Unloaded tabs no longer have documents in any process.
-      for (const tabId of unloadedTabs) {
-        if (!getPageInfo().some(page => page.tabId == tabId)) {
-          unloadedTabs.delete(tabId);
-        }
-      }
-      updateViews();
+// CPU history for the selected processes, see updateHistoryChart(). Not
+// named "history", which would clash with window.history.
+var cpuHistory = [];
+var cpuHistoryPids = null;
+
+// Port to the background page, which sends the data for each update. The
+// options tell it which data this sidebar needs, see sendPortOptions().
+var backgroundPort = null;
+
+function connectToBackground() {
+  backgroundPort = browser.runtime.connect({ name: "sidebar" });
+  backgroundPort.onMessage.addListener(message => {
+    if (message.name == "update") {
+      handleUpdate(message);
+    }
+  });
+  // Reconnect when the background page isn't loaded yet, or got restarted.
+  backgroundPort.onDisconnect.addListener(() => {
+    backgroundPort = null;
+    setTimeout(connectToBackground, 250);
+  });
+  sendPortOptions();
+}
+
+// Threads are only included when the threads pane is shown, to keep the
+// copied data small, and the history is for the selected processes.
+function sendPortOptions() {
+  backgroundPort?.postMessage({
+    name: "set-options",
+    threads: selectedDetailsPane == "threads",
+    pids: selectedProcesses,
+  });
+}
+
+function handleUpdate(update) {
+  ({ processes, tabWeights, profilerState } = update);
+  // The selection might have changed since the update was sent.
+  if (String(update.historyPids) == String(selectedProcesses)) {
+    cpuHistory = update.history;
+    cpuHistoryPids = update.historyPids;
   }
+
+  tabMemory = getTabShares(process => process.memory);
+  tabCpu = getTabShares(process => process.cpuTotal);
+
+  // Drop selected and killed processes which no longer exist.
+  selectedProcesses = selectedProcesses.filter(
+    pid => processes.some(process => process.pid == pid)
+  );
+  for (const pid of killedProcesses) {
+    if (!processes.some(process => process.pid == pid)) {
+      killedProcesses.delete(pid);
+    }
+  }
+  // Unloaded tabs no longer have documents in any process.
+  for (const tabId of unloadedTabs) {
+    if (!getPageInfo().some(page => page.tabId == tabId)) {
+      unloadedTabs.delete(tabId);
+    }
+  }
+  updateViews();
 }
 
 // Format a CPU load with one decimal. Activity which is too low to be shown
@@ -105,14 +142,6 @@ function formatMemory(bytes) {
     return `${(bytes / BYTES_TO_GIGABYTE).toFixed(1)} GB`;
   }
   return `${(bytes / BYTES_TO_MEGABYTE).toFixed(1)} MB`;
-}
-
-async function refreshProfilerState() {
-  try {
-    profilerState = await browser.processes.getProfilerState();
-  } catch (error) {
-    console.error(`Failed to get the profiler state: ${error.message}`);
-  }
 }
 
 function createProfileButton() {
@@ -144,10 +173,10 @@ function updateProfileButton(button, key, label, pids) {
   button.dataset.state = state;
   button.dataset.key = key;
   button.pids = pids;
-  button.title = title;
-  button.setAttribute("aria-label", title);
+  setTitle(button, title);
+  setAttr(button, "aria-label", title);
   // Use aria-disabled instead of disabled to keep the tooltip working.
-  button.setAttribute("aria-disabled", state != "idle");
+  setAttr(button, "aria-disabled", state != "idle");
 }
 
 async function startProfiling(event) {
@@ -159,24 +188,13 @@ async function startProfiling(event) {
     return;
   }
 
+  // The background page sends an update when the state of the profiler
+  // changes, which updates the buttons.
   try {
-    const session = await browser.processes.profileProcesses(
-      button.pids,
-      button.dataset.key
-    );
-    if (session) {
-      // Update the buttons once the profile has been captured.
-      setTimeout(async () => {
-        await refreshProfilerState();
-        updateViews();
-      }, session.endTime - Date.now() + 1000);
-    }
+    await browser.processes.profileProcesses(button.pids, button.dataset.key);
   } catch (error) {
     console.error(`Failed to start the profiler: ${error.message}`);
   }
-
-  await refreshProfilerState();
-  updateViews();
 }
 
 function createKillButton() {
@@ -198,8 +216,8 @@ function updateKillButton(button, process) {
     ? "Unload tabs and kill process"
     : "Kill process";
   const title = `${action}: ${process.type} (PID ${process.pid})`;
-  button.title = title;
-  button.setAttribute("aria-label", title);
+  setTitle(button, title);
+  setAttr(button, "aria-label", title);
 }
 
 async function killProcess(event) {
@@ -241,8 +259,8 @@ function updateUnloadButton(button, page) {
 
   const title = `Unload tab "${getPageLabel(page)}" to free its ` +
     "resources. It gets loaded again when selected.";
-  button.title = title;
-  button.setAttribute("aria-label", title);
+  setTitle(button, title);
+  setAttr(button, "aria-label", title);
 }
 
 async function unloadTab(event) {
@@ -318,8 +336,7 @@ function getProcessDetails(pids = []) {
     val.cpuTotal += proc.cpuTotal;
     val.pageCount += proc.windows.length;
     val.threadCount += proc.threadCount;
-    val.activeThreadCount +=
-      proc.threads.filter(thread => thread.hasActivity).length;
+    val.activeThreadCount += proc.activeThreadCount;
     return val;
   }, {
     activeThreadCount: 0,
@@ -337,7 +354,7 @@ function getPageInfo(pids = []) {
 function getThreadInfo(pids = []) {
   // Include the process id so threads can be assigned to their process.
   return filterProcesses(pids).flatMap(process =>
-    process.threads.map(thread => ({ ...thread, pid: process.pid }))
+    (process.threads ?? []).map(thread => ({ ...thread, pid: process.pid }))
   );
 }
 
@@ -407,14 +424,21 @@ function updateHistoryChartScale() {
 }
 
 async function updateHistoryChart() {
-  const history = (await callTaskManager("getHistory", selectedProcesses))
-    .slice(-HISTORY_CHART_ENTRIES);
+  // The history is part of each update. Only request it separately when the
+  // selection of processes changed since then.
+  if (String(cpuHistoryPids) != String(selectedProcesses)) {
+    cpuHistoryPids = [...selectedProcesses];
+    // Include the history of the selection in the next updates.
+    sendPortOptions();
+    cpuHistory = await callTaskManager("getHistory", selectedProcesses);
+  }
+  const entries = cpuHistory.slice(-HISTORY_CHART_ENTRIES);
 
   const chartCpuTotal = document.getElementById("chart-cpu-total");
 
   let currentX = historyChartWidth - 2 + historyChartDeltaX;
 
-  const points = history.reduceRight((points, item) => {
+  const points = entries.reduceRight((points, item) => {
     const cpuTotal = item.cpuTotal * historyChartHeighRatio;
 
     currentX -= historyChartDeltaX;
@@ -433,7 +457,7 @@ async function updateHistoryChart() {
   chartCpuFill.setAttributeNS(
     null,
     "points",
-    history.length
+    entries.length
       ? `${points.cpuTotal}${currentX},${historyChartHeight} ${rightX},${historyChartHeight}`
       : ""
   );
@@ -490,7 +514,7 @@ function updateProcessesView() {
       content.appendChild(row);
     }
 
-    row.processName.textContent = process.type;
+    setText(row.processName, process.type);
     updateProfileButton(
       row.profileButton,
       `process-${process.pid}`,
@@ -498,11 +522,11 @@ function updateProcessesView() {
       [process.pid]
     );
     updateKillButton(row.killButton, process);
-    row.setAttribute("killing", killedProcesses.has(process.pid));
-    pid.firstChild.data = process.pid;
-    cpu.firstChild.data = formatCpu(process.cpuTotal);
+    setAttr(row, "killing", killedProcesses.has(process.pid));
+    setText(pid.firstChild, process.pid);
+    setText(cpu.firstChild, formatCpu(process.cpuTotal));
 
-    memory.firstChild.data = formatMemory(process.memory);
+    setText(memory.firstChild, formatMemory(process.memory));
 
     const active = isActiveProcess(process);
 
@@ -512,10 +536,10 @@ function updateProcessesView() {
 
     row.pid = process.pid;
 
-    row.setAttribute("active", active);
-    row.setAttribute("cpu-level", getCpuLevel(process.cpuTotal));
-    row.setAttribute("idle", process.cpuTotal == 0.0);
-    row.setAttribute("selected", selected);
+    setAttr(row, "active", active);
+    setAttr(row, "cpu-level", getCpuLevel(process.cpuTotal));
+    setAttr(row, "idle", process.cpuTotal == 0.0);
+    setAttr(row, "selected", selected);
   });
 
   while (reuseableRow) {
@@ -541,8 +565,10 @@ function updateSummary() {
   // Indicate that the shown values only apply to the selected processes.
   const selectionInfo = document.getElementById("selection-info");
   selectionInfo.hidden = selectedProcesses.length == 0;
-  document.getElementById("selection-count").innerText =
-    selectedProcesses.length;
+  setText(
+    document.getElementById("selection-count"),
+    selectedProcesses.length
+  );
 
   const cpuTotal = document.getElementById("cpu-total");
   const processCount = document.getElementById("process-count");
@@ -551,15 +577,16 @@ function updateSummary() {
 
   // Show the load as share of the total CPU capacity.
   const cpuLoad = details.cpuTotal / cpuCount;
-  cpuTotal.innerText = `${cpuLoad.toFixed(1)} %`;
-  cpuTotal.setAttribute("cpu-level", getCpuLevel(cpuLoad));
+  setText(cpuTotal, `${cpuLoad.toFixed(1)} %`);
+  setAttr(cpuTotal, "cpu-level", getCpuLevel(cpuLoad));
 
-  processCount.innerText = details.processCount;
-  threadCount.innerText =
-    `${details.activeThreadCount} / ${details.threadCount}`;
-  threadCount.parentNode.title =
-    `${details.activeThreadCount} active threads out of ${details.threadCount}`;
-  pageCount.innerText = details.pageCount;
+  setText(processCount, details.processCount);
+  setText(threadCount, `${details.activeThreadCount} / ${details.threadCount}`);
+  setTitle(
+    threadCount.parentNode,
+    `${details.activeThreadCount} active threads out of ${details.threadCount}`
+  );
+  setText(pageCount, details.pageCount);
 }
 
 // Label for a page: its title, or the origin (protocol, host and port) of
@@ -598,15 +625,15 @@ function initPagesTree() {
       const isTab = page.type == "Tab";
       const cpu = isTab ? tabCpu.get(page.tabId) : null;
       const memory = isTab ? tabMemory.get(page.tabId) : null;
-      row.cells[1].textContent = cpu != null ? formatCpu(cpu) : "";
+      setText(row.cells[1], cpu != null ? formatCpu(cpu) : "");
       // Colorize the CPU load like for processes, but not for tabs which are
       // only shown as context for the selected processes.
       if (cpu != null && !page.isContext) {
-        row.setAttribute("cpu-level", getCpuLevel(cpu));
+        setAttr(row, "cpu-level", getCpuLevel(cpu));
       } else {
         row.removeAttribute("cpu-level");
       }
-      row.cells[2].textContent = memory != null ? formatMemory(memory) : "";
+      setText(row.cells[2], memory != null ? formatMemory(memory) : "");
 
       updatePageIcon(row, page);
 
@@ -617,7 +644,7 @@ function initPagesTree() {
           .append(row.profileButton, row.unloadButton);
       }
       updateUnloadButton(row.unloadButton, page);
-      row.setAttribute("unloading", unloadedTabs.has(page.tabId));
+      setAttr(row, "unloading", unloadedTabs.has(page.tabId));
       const pids = page.type == "Tab" ? getTabPids(page.tabId) : [];
       row.profileButton.hidden = !pids.length;
       if (pids.length) {
@@ -630,21 +657,22 @@ function initPagesTree() {
       }
 
       if (page.isGroup) {
-        row.label.textContent = "Not in a tab";
-        row.title = "Documents which cannot be assigned to a tab. These are " +
-          "usually pages kept in memory for going back and forward, " +
-          "documents being unloaded, or the preloaded New Tab page.";
+        setText(row.label, "Not in a tab");
+        setTitle(row,
+          "Documents which cannot be assigned to a tab. These are usually " +
+          "pages kept in memory for going back and forward, documents " +
+          "being unloaded, or the preloaded New Tab page.");
       } else {
-        row.label.textContent = getPageLabel(page);
+        setText(row.label, getPageLabel(page));
         // Show the full URL when hovering.
-        row.title = page.documentURI;
+        setTitle(row, page.documentURI);
       }
 
       row.tabId = page.tabId;
-      row.setAttribute("active", page.tabId != null && page.tabId == activeTabId);
-      row.setAttribute("has-tab", page.tabId != null);
-      row.setAttribute("context", !!page.isContext);
-      row.setAttribute("group", !!page.isGroup);
+      setAttr(row, "active", page.tabId != null && page.tabId == activeTabId);
+      setAttr(row, "has-tab", page.tabId != null);
+      setAttr(row, "context", !!page.isContext);
+      setAttr(row, "group", !!page.isGroup);
     },
   });
 }
@@ -657,7 +685,7 @@ function updatePageIcon(row, page) {
   // Only tabs have an icon. Tabs without a favicon get the default icon of
   // Firefox via CSS.
   const isTab = page.type == "Tab";
-  row.setAttribute("icon", isTab ? "tab" : "none");
+  setAttr(row, "icon", isTab ? "tab" : "none");
 
   let url = "";
   if (isTab && page.iconKey != null) {
@@ -799,27 +827,28 @@ function initThreadsTree() {
       const [name, pid, cpu] = row.cells;
 
       if (thread.isGroup) {
-        row.label.textContent = "Inactive";
-        name.setAttribute("unnamed", false);
-        pid.textContent = "";
-        cpu.textContent = "";
-        row.title = "Threads which didn't use the CPU since the last update.";
-        row.setAttribute("active", false);
-        row.setAttribute("idle", true);
-        row.setAttribute("group", true);
+        setText(row.label, "Inactive");
+        setAttr(name, "unnamed", false);
+        setText(pid, "");
+        setText(cpu, "");
+        setTitle(row,
+          "Threads which didn't use the CPU since the last update.");
+        setAttr(row, "active", false);
+        setAttr(row, "idle", true);
+        setAttr(row, "group", true);
         return;
       }
 
       // Some threads don't have a name.
-      row.label.textContent = thread.name || "(unnamed)";
-      name.setAttribute("unnamed", !thread.name);
-      pid.textContent = thread.pid;
-      cpu.textContent = formatCpu(thread.cpuTotal, thread.hasActivity);
+      setText(row.label, thread.name || "(unnamed)");
+      setAttr(name, "unnamed", !thread.name);
+      setText(pid, thread.pid);
+      setText(cpu, formatCpu(thread.cpuTotal, thread.hasActivity));
 
-      row.title = `TID: ${thread.tid}`;
-      row.setAttribute("active", belongsToActiveTab(thread));
-      row.setAttribute("idle", !thread.hasActivity);
-      row.setAttribute("group", false);
+      setTitle(row, `TID: ${thread.tid}`);
+      setAttr(row, "active", belongsToActiveTab(thread));
+      setAttr(row, "idle", !thread.hasActivity);
+      setAttr(row, "group", false);
     },
   });
 }
@@ -849,9 +878,9 @@ const THREAD_TOOLTIP_DELAY = 400;
 
 // Summarize the threads of a process like about:processes. Threads with the
 // same name but a different number, e.g. of a thread pool, are combined.
-function getThreadSummary(process) {
-  const total = process.threads.length;
-  const active = process.threads.filter(thread => thread.hasActivity);
+function getThreadSummary(threads) {
+  const total = threads.length;
+  const active = threads.filter(thread => thread.hasActivity);
 
   const groups = new Map();
   for (const thread of active) {
@@ -914,14 +943,24 @@ const threadTooltip = {
     }
   },
 
-  _show() {
-    const process = processes?.find(p => p.pid == this._row?.pid);
+  async _show() {
+    const row = this._row;
+    const process = processes?.find(p => p.pid == row?.pid);
     if (!process) {
       this.hide();
       return;
     }
 
-    const { active, total, entries, more } = getThreadSummary(process);
+    // Threads are only part of the process list while the threads pane is
+    // shown, otherwise request them for this process only.
+    const threads = process.threads ??
+      await callTaskManager("getProcessThreads", process.pid);
+    // The mouse might have moved to another row in the meantime.
+    if (row != this._row) {
+      return;
+    }
+
+    const { active, total, entries, more } = getThreadSummary(threads);
     const element = this._element;
     element.replaceChildren();
 
@@ -1040,7 +1079,8 @@ function updateSortIndicator(table) {
     document.querySelectorAll(`table[data-sort-table=${table}] thead td`);
   for (const header of headers) {
     if (header.dataset.sort == sortState[table].by) {
-      header.setAttribute(
+      setAttr(
+        header,
         "aria-sort",
         sortState[table].ascending ? "ascending" : "descending"
       );
@@ -1090,14 +1130,17 @@ function selectDetailsPane(event) {
   selectedDetailsPane = paneName;
 
   for (const tab of document.getElementsByClassName("tabcontent")) {
-    tab.setAttribute("active", tab.id == paneName);
+    setAttr(tab, "active", tab.id == paneName);
   }
 
   const tablinks = document.getElementsByClassName("tablinks");
   for (const link of tablinks) {
-    link.setAttribute("active", link.name == paneName);
+    setAttr(link, "active", link.name == paneName);
   }
 
+  // The threads are only part of the process list while the threads pane is
+  // shown. The background page sends an update right away when it changes.
+  sendPortOptions();
   updateDetailsPane();
 }
 
@@ -1196,7 +1239,7 @@ const optionsPanel = {
     const buttonRect = this._button.getBoundingClientRect();
     this._panel.style.top = `${buttonRect.bottom + 4}px`;
     this._panel.hidden = false;
-    this._button.setAttribute("aria-expanded", true);
+    setAttr(this._button, "aria-expanded", true);
   },
 
   // Returns true if the panel was shown.
@@ -1205,7 +1248,7 @@ const optionsPanel = {
       return false;
     }
     this._panel.hidden = true;
-    this._button.setAttribute("aria-expanded", false);
+    setAttr(this._button, "aria-expanded", false);
     this._frame.removeAttribute("src");
     return true;
   },
@@ -1230,7 +1273,7 @@ function initSplitter() {
     const startHeight = processInfo.offsetHeight;
 
     splitter.setPointerCapture(ev.pointerId);
-    splitter.setAttribute("dragging", true);
+    setAttr(splitter, "dragging", true);
 
     const onMove = moveEv => {
       setDetailsHeight(startHeight + startY - moveEv.clientY);
@@ -1276,7 +1319,7 @@ window.addEventListener("load", async () => {
 
   ({ cpuCount, os } = await callTaskManager("getInfo"));
 
-  document.documentElement.setAttribute("platform", os);
+  setAttr(document.documentElement, "platform", os);
 
   historyChart = document.getElementById('history-chart');
   historyChartHeight = historyChart.clientHeight;
@@ -1288,11 +1331,6 @@ window.addEventListener("load", async () => {
 
   win = await browser.windows.getCurrent();
 
-  // Don't return the promise, otherwise this page would respond to messages
-  // meant for the background page.
-  browser.runtime.onMessage.addListener(request => {
-    handleMessage(request);
-  });
   browser.tabs.onActivated.addListener(handleTabActivated);
   browser.tabs.onUpdated.addListener(handleTabUpdated, { windowId: win.id });
 
@@ -1300,7 +1338,7 @@ window.addEventListener("load", async () => {
   activeTabId = tabs[0].id;
   processesActiveTab = await browser.processes.getProcessesForTab(tabs[0].id);
 
-  callTaskManager("refreshProcesses");
+  connectToBackground();
 
   for (const table of document.querySelectorAll("table[data-sort-table]")) {
     const name = table.dataset.sortTable;

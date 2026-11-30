@@ -25,6 +25,21 @@ class TaskManager extends Object {
     browser.alarms.onAlarm.addListener(this.refreshProcesses.bind(this));
     browser.runtime.onMessage.addListener(this.handleMessage.bind(this));
 
+    // Connected sidebars with their options, see handleConnect().
+    this.sidebarPorts = new Map();
+    browser.runtime.onConnect.addListener(this.handleConnect.bind(this));
+
+    // The state of the profiler, which gets updated via an event instead of
+    // polling it with each update.
+    this.profilerState = { active: false, session: null };
+    browser.processes.onProfilerStateChanged.addListener(state => {
+      this.profilerState = state;
+      this.sendUpdates();
+    });
+    browser.processes.getProfilerState().then(state => {
+      this.profilerState = state;
+    });
+
     this.createProcessInfoAlarm();
 
     this._initializedPromise = new Promise(async resolve => {
@@ -90,11 +105,8 @@ class TaskManager extends Object {
     switch (method) {
       case "getInfo":
         return { cpuCount: this.cpuCount, os: this.os };
-      case "getProcessList":
-        return {
-          processes: this.currentProcessList,
-          tabWeights: this.tabWeights,
-        };
+      case "getProcessThreads":
+        return this.getProcessThreads(...args);
       case "getHistory":
         return this.getHistory(...args);
       case "refreshProcesses":
@@ -110,17 +122,7 @@ class TaskManager extends Object {
 
   async refreshProcesses() {
     await this.updateProcesses();
-
-    try {
-      await browser.runtime.sendMessage({
-        name: "process-list-updated",
-      });
-    } catch (error) {
-      // Ignore connection errors when sidebar is not open
-      if (!error.message.includes("Receiving end does not exist")) {
-        throw error;
-      }
-    }
+    this.sendUpdates();
   }
 
   async updateProcesses() {
@@ -172,6 +174,8 @@ class TaskManager extends Object {
 
         return thread;
       });
+      process.activeThreadCount =
+        process.threads.filter(thread => thread.hasActivity).length;
 
       return process;
     });
@@ -181,6 +185,71 @@ class TaskManager extends Object {
     if (this.processesBuffer.length > MAX_BUFFER_ENTRIES) {
       this.processesBuffer.splice(0, 1);
     }
+  }
+
+  /**
+   * The current list of processes. As it gets copied for each request, the
+   * threads, which are the biggest part of it, are only included on demand.
+   */
+  getProcessList({ threads = false } = {}) {
+    const processes = threads
+      ? this.currentProcessList
+      : this.currentProcessList.map(({ threads, ...process }) => process);
+    return { processes, tabWeights: this.tabWeights };
+  }
+
+  // Sidebars are connected via ports, so that updates are only sent to open
+  // sidebars, and each sidebar only gets the data it needs.
+  handleConnect(port) {
+    if (port.name != "sidebar") {
+      return;
+    }
+
+    this.sidebarPorts.set(port, { threads: false, pids: [] });
+    port.onDisconnect.addListener(() => this.sidebarPorts.delete(port));
+    port.onMessage.addListener(message => {
+      if (message.name == "set-options") {
+        // E.g. the threads pane got shown, or the selection changed.
+        this.sidebarPorts.set(port, {
+          threads: !!message.threads,
+          pids: message.pids ?? [],
+        });
+        this.sendUpdate(port);
+      }
+    });
+
+    this.ready().then(() => this.sendUpdate(port));
+  }
+
+  sendUpdate(port) {
+    const options = this.sidebarPorts.get(port);
+    if (!options || !this.currentProcessList) {
+      return;
+    }
+
+    try {
+      port.postMessage({
+        name: "update",
+        ...this.getProcessList({ threads: options.threads }),
+        history: this.getHistory(options.pids),
+        historyPids: options.pids,
+        profilerState: this.profilerState,
+      });
+    } catch (error) {
+      // The sidebar got closed in the meantime.
+      this.sidebarPorts.delete(port);
+    }
+  }
+
+  sendUpdates() {
+    for (const port of this.sidebarPorts.keys()) {
+      this.sendUpdate(port);
+    }
+  }
+
+  getProcessThreads(pid) {
+    return this.currentProcessList
+      .find(process => process.pid == pid)?.threads ?? [];
   }
 
   getHistory(pids = []) {
