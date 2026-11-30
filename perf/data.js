@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796052079717,
+  "lastUpdate": 1796070357752,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -76,6 +76,82 @@ window.BENCHMARK_DATA = {
             "value": 580.11,
             "unit": "ms/min",
             "extra": "runs: 475.83, 614.15, 580.11\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "227d0fe78db350ec6010fae0b5b1efebf7abddaf",
+          "message": "Use the Firefox path of the setup action for the performance tests (#141)\n\nOn Windows the Firefox found via the PATH in Git Bash lacks the \".exe\"\nextension, so geckodriver refused to start it. Use the path reported by\nthe setup action on all platforms instead, which also replaces the\nhard-coded path on Linux.",
+          "timestamp": "2026-11-30T20:15:06Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/227d0fe78db350ec6010fae0b5b1efebf7abddaf"
+        },
+        "date": 1796070357025,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 516.98,
+            "unit": "ms/min",
+            "extra": "runs: 482.92, 516.98, 539.08\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 420,
+            "unit": "ms/min",
+            "extra": "runs: 400.00, 420.00, 440.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2054.69,
+            "unit": "ms/min",
+            "extra": "runs: 1759.98, 2054.69, 2058.41\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 37.52,
+            "unit": "MB",
+            "extra": "runs: 37.53, 37.52, 37.21\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 7534,
+            "unit": "/min",
+            "extra": "runs: 7534.00, 7534.00, 7534.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 2048,
+            "unit": "/min",
+            "extra": "runs: 2048.00, 2044.00, 2048.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 128.88,
+            "unit": "ms/min",
+            "extra": "runs: 125.41, 132.42, 128.88\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 100,
+            "unit": "ms/min",
+            "extra": "runs: 80.00, 120.00, 100.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 660.08,
+            "unit": "ms/min",
+            "extra": "runs: 660.08, 647.39, 662.58\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
