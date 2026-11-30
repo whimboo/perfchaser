@@ -67,6 +67,93 @@ To debug the extension code running in Firefox (not the test code):
 3. Use `console.log()` in your extension code
 4. Or open Firefox DevTools on the extension pages (sidebar.html, popup.html)
 
+## Performance Tests
+
+The performance tests in `test/perf/` measure the extension from the outside,
+so that any revision can be measured and compared with another one, even when
+its implementation changed:
+
+- The CPU time of the extension process, its main thread, and the parent
+  process, and the memory of the extension process.
+- The number of DOM changes of the sidebar, and the number of IPC messages of
+  the main thread of the extension process.
+
+Each run opens 20 tabs with two cross-origin frames each, sets the update
+interval to 1 second, and measures with the sidebar open and closed. Like the
+functional tests they need Firefox Nightly, which is detected automatically,
+or can be set via the `FIREFOX_BINARY` environment variable.
+
+```bash
+# Measure the extension in src/
+npm run test:perf
+
+# Compare with another revision, e.g. a checkout of the master branch
+git worktree add ../perfchaser-master master
+npm run test:perf -- --base ../perfchaser-master/src
+```
+
+A run takes about 1.5 minutes per revision, so comparing two revisions with
+the default of 3 runs each takes about 10 minutes. For quick local checks, a
+shorter update interval gives the same number of updates in less time:
+
+```bash
+npm run test:perf -- --base ../perfchaser-master/src --interval 0.25 --seconds 10
+```
+
+### Options
+
+| Option | Description |
+|---|---|
+| `--head <dir>` | Extension to measure (default: `src`) |
+| `--base <dir>` | Extension to compare with, e.g. a checkout of another branch |
+| `--runs <n>` | Runs per revision (default: 3). Revisions are run alternately. |
+| `--seconds <n>` | Duration of each scenario in seconds (default: 30) |
+| `--interval <s>` | Update interval of the extension in seconds (default: 1). Shorter intervals, e.g. `0.25`, give more updates per scenario for quick local checks, but aren't realistic, so their results can't be compared with the default. |
+| `--json <file>` | Write the raw results and the report as JSON |
+| `--summary <file>` | Append the Markdown report to a file |
+| `--benchmark <file>` | Write the results of the head revision in the format of [github-action-benchmark](https://github.com/benchmark-action/github-action-benchmark), to store them over time |
+| `--fail-on-regression` | Exit with an error if the IPC messages regressed |
+
+### Results
+
+The results are printed as a Markdown table with the median of all runs, the
+ratio of head to base, and a status per metric:
+
+- ✅ no significant change
+- ⚠️ possible regression: timings vary between runs, and the DOM changes also
+  grow with new features of the sidebar, so these only warn for now
+- ❌ regression of the IPC messages, which fails with `--fail-on-regression`
+
+### GitHub Actions
+
+The "Performance" workflow runs for each pull request which changes the
+extension, the performance tests, or the test helper, and compares it with
+its base branch. The table can be found in the summary of the workflow run,
+and the raw results are uploaded as artifact.
+
+By default it only runs on Linux. To also run it on macOS and Windows, add the
+`perf-all-platforms` label to the pull request, which runs all platforms for
+each push while the label is set, or start the workflow manually via "Run
+workflow", which also allows to select another revision to compare with.
+
+For pull requests from branches of this repository the report is also posted
+as a comment, which gets updated with each run.
+
+### Stored results
+
+Changes of the `master` branch, and a weekly run on Mondays to also notice
+changes of Firefox Nightly, are measured on all platforms (Linux, macOS, and
+Windows). The separate "Store performance results" workflow then stores the
+results on the `gh-pages` branch in `perf/`, together with the values of all
+runs and the environment (Firefox build, CPU, and runner image). They show the
+results over time, e.g. to notice gradual regressions which are too
+small to be noticed in a single pull request, and the run-to-run variance,
+which can be used to calibrate the thresholds later on.
+
+Pull requests are not compared with the stored results, as the hardware of
+the runners and the Firefox builds differ between runs. Measuring the base
+branch in the same job is more reliable.
+
 ## Writing Tests
 
 ### Basic structure
