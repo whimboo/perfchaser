@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796070380998,
+  "lastUpdate": 1796072978300,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -152,6 +152,82 @@ window.BENCHMARK_DATA = {
             "value": 660.08,
             "unit": "ms/min",
             "extra": "runs: 660.08, 647.39, 662.58\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "a5b73f9112ee502f695db1b4bc8d9fa4780b8e9c",
+          "message": "Show all platforms in the same charts of the stored performance results (#142)\n\n* Show all platforms in the same charts of the stored performance results\n\nThe default page of github-action-benchmark shows a separate section per\nplatform, which makes it hard to compare the platforms and to see whether\na change affected all of them. The new page shows one chart per metric\nwith one line per platform, grouped by the sidebar scenario. Hovering a\npoint shows the values of all platforms for that run, and each chart has\na table with the values as well.\n\nThe page is part of the repository, and the \"Store performance results\"\nworkflow copies it to the gh-pages branch after storing the results. Pull\nrequests which only change the page don't run the performance tests.\n\n* Update the page of the performance results without measuring again\n\nChanges of the page don't affect the measurements, so a push to the\nmaster branch which only changes it no longer runs the performance tests\non all platforms. Instead the \"Store performance results\" workflow runs\ndirectly for it, and only copies the page to the gh-pages branch.\n\nAs results might get stored at the same time, the push of the page gets\nretried after rebasing.",
+          "timestamp": "2026-11-30T21:02:56Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/a5b73f9112ee502f695db1b4bc8d9fa4780b8e9c"
+        },
+        "date": 1796072977537,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 430.58,
+            "unit": "ms/min",
+            "extra": "runs: 438.72, 430.58, 428.38\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 360,
+            "unit": "ms/min",
+            "extra": "runs: 360.00, 340.00, 360.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1763.37,
+            "unit": "ms/min",
+            "extra": "runs: 1656.58, 1763.37, 1816.65\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 37.03,
+            "unit": "MB",
+            "extra": "runs: 37.03, 37.17, 37.01\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 7582,
+            "unit": "/min",
+            "extra": "runs: 7534.00, 7582.00, 7582.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 2044,
+            "unit": "/min",
+            "extra": "runs: 2048.00, 2044.00, 2044.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 119.07,
+            "unit": "ms/min",
+            "extra": "runs: 116.94, 119.07, 119.31\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 100,
+            "unit": "ms/min",
+            "extra": "runs: 100.00, 80.00, 100.00\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 764.67,
+            "unit": "ms/min",
+            "extra": "runs: 764.67, 893.13, 631.49\nFirefox 163.0a1 (build 20261130095155); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
