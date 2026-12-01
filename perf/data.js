@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796140633904,
+  "lastUpdate": 1796140964930,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -1140,6 +1140,82 @@ window.BENCHMARK_DATA = {
             "value": 511.23,
             "unit": "ms/min",
             "extra": "runs: 517.18, 511.23, 494.20\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "840c17ff02bee6d42524fa452e748abf7386f555",
+          "message": "Reduce the overhead of the sidebar for each update\n\nSince the sidebar requests its data via messaging, which is needed for\nprivate browsing windows, the data gets copied with each update. Compared\nto master this caused about 3 to 4 times the CPU usage in the extension\nprocess. Reduce it by:\n\n- Don't include the raw data of all child processes in the entry of the\n  parent process, which made up most of the transferred data.\n- Only transfer the threads when the threads pane is shown, and request\n  the threads of a single process for its thread summary when hovering\n  over it. Compute the number of active threads per process in the\n  background page instead.\n- Connect each sidebar via a port, so that the background page only sends\n  updates when a sidebar is open, and each sidebar only gets the data it\n  needs, including the CPU history of its selected processes. This\n  replaces the broadcast after each update and the separate requests.\n- Add the onProfilerStateChanged event, so that the state of the profiler\n  no longer has to be polled. It also updates the profiler buttons right\n  away when the profiler is started or stopped elsewhere.\n- Only update the text, attributes, and tooltips of elements when their\n  value changed, because writing the same text again still replaces the\n  text node and invalidates the layout. Add the helpers for it in a new\n  dom-utils.js, which is also used by the TreeTable component.",
+          "timestamp": "2026-11-30T10:00:28Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/840c17ff02bee6d42524fa452e748abf7386f555"
+        },
+        "date": 1796140964073,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1324.47,
+            "unit": "ms/min",
+            "extra": "runs: 1331.57, 1324.47, 1324.45\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 1180,
+            "unit": "ms/min",
+            "extra": "runs: 1180.00, 1180.00, 1180.00\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2274.59,
+            "unit": "ms/min",
+            "extra": "runs: 2274.59, 2253.19, 2337.49\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 45.83,
+            "unit": "MB",
+            "extra": "runs: 45.50, 45.99, 45.83\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 40182,
+            "unit": "/min",
+            "extra": "runs: 40154.00, 40182.00, 40184.00\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 3904,
+            "unit": "/min",
+            "extra": "runs: 3904.00, 3904.00, 3904.00\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 185.7,
+            "unit": "ms/min",
+            "extra": "runs: 176.20, 185.73, 185.70\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 160,
+            "unit": "ms/min",
+            "extra": "runs: 160.00, 140.00, 160.00\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 658.61,
+            "unit": "ms/min",
+            "extra": "runs: 680.42, 627.80, 658.61\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
