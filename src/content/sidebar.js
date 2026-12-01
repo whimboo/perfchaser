@@ -15,11 +15,14 @@ var os;
 
 // An array of objects representing information about processes.
 var processes;
-// Weights per tab to split the resources of processes between tabs.
+// Weights per tab to split the resources of processes between tabs, only
+// used for the estimates of the memory usage and CPU load of tabs.
 var tabWeights = [];
 // Estimated memory usage and CPU load per tab id.
 var tabMemory = new Map();
 var tabCpu = new Map();
+// Ids of the processes with documents of each tab, per tab id.
+var tabPids = new Map();
 // Ids of processes which are being killed.
 var killedProcesses = new Set();
 // Ids of tabs which are being unloaded.
@@ -111,6 +114,7 @@ function handleUpdate(update) {
 
   tabMemory = getTabShares(process => process.memory);
   tabCpu = getTabShares(process => process.cpuTotal);
+  tabPids = getTabPids();
 
   // Drop selected and killed processes which no longer exist.
   selectedProcesses = selectedProcesses.filter(
@@ -294,10 +298,23 @@ async function unloadTab(event) {
   }
 }
 
-// Ids of the processes with frames of the given tab.
-function getTabPids(tabId) {
-  const entry = tabWeights.find(entry => entry.tabId == tabId);
-  return entry ? Object.keys(entry.weights).map(Number) : [];
+// Ids of the processes with documents of each tab, including its frames,
+// per tab id.
+function getTabPids() {
+  const result = new Map();
+  for (const process of processes) {
+    for (const { tabId } of process.windows) {
+      if (tabId == null) {
+        continue;
+      }
+      const pids = result.get(tabId) ?? [];
+      if (!pids.includes(process.pid)) {
+        pids.push(process.pid);
+        result.set(tabId, pids);
+      }
+    }
+  }
+  return result;
 }
 
 // Estimate a resource usage of each tab, similar to about:processes. The
@@ -647,7 +664,7 @@ function initPagesTree() {
       }
       updateUnloadButton(row.unloadButton, page);
       setAttr(row, "unloading", unloadedTabs.has(page.tabId));
-      const pids = page.type == "Tab" ? getTabPids(page.tabId) : [];
+      const pids = page.type == "Tab" ? tabPids.get(page.tabId) ?? [] : [];
       row.profileButton.hidden = !pids.length;
       if (pids.length) {
         updateProfileButton(
