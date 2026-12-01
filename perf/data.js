@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796139570215,
+  "lastUpdate": 1796139589728,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -1980,6 +1980,82 @@ window.BENCHMARK_DATA = {
             "value": 707.62,
             "unit": "ms/min",
             "extra": "runs: 666.82, 707.62, 707.71\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6973P-C (4 cores); runner image win25-vs2026 20261123.321.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "305bf22cb4cb90bc9166794134baf572f3a11bc6",
+          "message": "Allow to profile processes and tabs similar to about:processes\n\n- Add the profileProcesses() API, which starts the profiler with the\n  same settings as about:processes for the given processes, and opens\n  the profile in the Firefox Profiler after the duration configured for\n  about:processes. The profile is captured in the parent process, so it\n  doesn't depend on the sidebar to still be open.\n- Add the getProfilerState() API to get the state of the profiler and\n  of the started session.\n- Show a button to profile a process in the process table, and to\n  profile all processes of a tab in the pages table, when hovering over\n  a row. Use the profiler icon of the Firefox DevTools like\n  about:processes.\n- Indicate the row which is profiled, and disable the other buttons\n  while the profiler is running.\n- Show a countdown in the thread summary of the profiled processes.",
+          "timestamp": "2026-11-28T15:26:34Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/305bf22cb4cb90bc9166794134baf572f3a11bc6"
+        },
+        "date": 1796139589009,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1414.4,
+            "unit": "ms/min",
+            "extra": "runs: 1361.81, 1436.20, 1414.40\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 1215.98,
+            "unit": "ms/min",
+            "extra": "runs: 1173.85, 1239.30, 1215.98\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2112.11,
+            "unit": "ms/min",
+            "extra": "runs: 2540.72, 2112.11, 2060.92\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 74.09,
+            "unit": "MB",
+            "extra": "runs: 81.86, 74.09, 73.16\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 22952,
+            "unit": "/min",
+            "extra": "runs: 22870.00, 23678.00, 22952.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 2626,
+            "unit": "/min",
+            "extra": "runs: 2626.00, 2640.00, 2622.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 177.22,
+            "unit": "ms/min",
+            "extra": "runs: 177.22, 178.94, 177.05\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 132.52,
+            "unit": "ms/min",
+            "extra": "runs: 132.52, 134.24, 132.50\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 723.87,
+            "unit": "ms/min",
+            "extra": "runs: 713.16, 723.87, 836.91\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
           }
         ]
       }
