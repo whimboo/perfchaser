@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796140459265,
+  "lastUpdate": 1796140471648,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -912,6 +912,82 @@ window.BENCHMARK_DATA = {
             "value": 745.44,
             "unit": "ms/min",
             "extra": "runs: 630.16, 745.44, 764.91\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "d26be5d4f10b079d5d2b83c1d9148c2d33f2543c",
+          "message": "Show the options in the sidebar and toggle the sidebar via the toolbar\n\n- Rename the popup to the options page, which is shown in a panel when\n  clicking the new options button at the right side of the sidebar's\n  heading, and is also available on the about:addons page. Use the\n  settings icon of Firefox for the button.\n- Close the options panel when clicking outside of it or pressing the\n  Escape key.\n- Show the current settings when opening the options.\n- Toggle the sidebar when clicking the toolbar button, which no longer\n  shows a popup.\n- Update the tests and their documentation for the options page.",
+          "timestamp": "2026-11-28T19:32:09Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/d26be5d4f10b079d5d2b83c1d9148c2d33f2543c"
+        },
+        "date": 1796140470966,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 992.38,
+            "unit": "ms/min",
+            "extra": "runs: 1024.45, 982.70, 992.38\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 880,
+            "unit": "ms/min",
+            "extra": "runs: 920.00, 880.00, 880.00\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1866.52,
+            "unit": "ms/min",
+            "extra": "runs: 1876.64, 1824.36, 1866.52\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 45.7,
+            "unit": "MB",
+            "extra": "runs: 45.38, 45.70, 45.80\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 33510,
+            "unit": "/min",
+            "extra": "runs: 33486.00, 33562.00, 33510.00\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 3904,
+            "unit": "/min",
+            "extra": "runs: 3904.00, 3908.00, 3904.00\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 156.44,
+            "unit": "ms/min",
+            "extra": "runs: 158.00, 149.37, 156.44\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 140,
+            "unit": "ms/min",
+            "extra": "runs: 120.00, 140.00, 140.00\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 512.67,
+            "unit": "ms/min",
+            "extra": "runs: 508.71, 512.67, 514.54\nFirefox 163.0a1 (build 20261201090953); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
