@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796079005916,
+  "lastUpdate": 1796139570215,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -760,6 +760,82 @@ window.BENCHMARK_DATA = {
             "value": 402.21,
             "unit": "ms/min",
             "extra": "runs: 391.94, 402.21, 436.03\nFirefox 163.0a1 (build 20261130095155); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "305bf22cb4cb90bc9166794134baf572f3a11bc6",
+          "message": "Allow to profile processes and tabs similar to about:processes\n\n- Add the profileProcesses() API, which starts the profiler with the\n  same settings as about:processes for the given processes, and opens\n  the profile in the Firefox Profiler after the duration configured for\n  about:processes. The profile is captured in the parent process, so it\n  doesn't depend on the sidebar to still be open.\n- Add the getProfilerState() API to get the state of the profiler and\n  of the started session.\n- Show a button to profile a process in the process table, and to\n  profile all processes of a tab in the pages table, when hovering over\n  a row. Use the profiler icon of the Firefox DevTools like\n  about:processes.\n- Indicate the row which is profiled, and disable the other buttons\n  while the profiler is running.\n- Show a countdown in the thread summary of the profiled processes.",
+          "timestamp": "2026-11-28T15:26:34Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/305bf22cb4cb90bc9166794134baf572f3a11bc6"
+        },
+        "date": 1796139569890,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1026.54,
+            "unit": "ms/min",
+            "extra": "runs: 962.94, 1028.40, 1026.54\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 900,
+            "unit": "ms/min",
+            "extra": "runs: 880.00, 900.00, 920.00\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1934.34,
+            "unit": "ms/min",
+            "extra": "runs: 1929.58, 1955.32, 1934.34\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 40.41,
+            "unit": "MB",
+            "extra": "runs: 48.49, 40.35, 40.41\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 22920,
+            "unit": "/min",
+            "extra": "runs: 22904.00, 22936.00, 22920.00\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 3664,
+            "unit": "/min",
+            "extra": "runs: 3682.00, 3664.00, 3664.00\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 166.43,
+            "unit": "ms/min",
+            "extra": "runs: 154.15, 174.75, 166.43\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 140,
+            "unit": "ms/min",
+            "extra": "runs: 120.00, 140.00, 140.00\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 512.16,
+            "unit": "ms/min",
+            "extra": "runs: 552.32, 512.16, 494.32\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
