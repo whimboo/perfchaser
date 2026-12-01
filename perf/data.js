@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796140621152,
+  "lastUpdate": 1796140633904,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -2740,6 +2740,82 @@ window.BENCHMARK_DATA = {
             "value": 815.19,
             "unit": "ms/min",
             "extra": "runs: 743.69, 848.51, 815.19\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "d26be5d4f10b079d5d2b83c1d9148c2d33f2543c",
+          "message": "Show the options in the sidebar and toggle the sidebar via the toolbar\n\n- Rename the popup to the options page, which is shown in a panel when\n  clicking the new options button at the right side of the sidebar's\n  heading, and is also available on the about:addons page. Use the\n  settings icon of Firefox for the button.\n- Close the options panel when clicking outside of it or pressing the\n  Escape key.\n- Show the current settings when opening the options.\n- Toggle the sidebar when clicking the toolbar button, which no longer\n  shows a popup.\n- Update the tests and their documentation for the options page.",
+          "timestamp": "2026-11-28T19:32:09Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/d26be5d4f10b079d5d2b83c1d9148c2d33f2543c"
+        },
+        "date": 1796140633152,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1522.57,
+            "unit": "ms/min",
+            "extra": "runs: 1529.63, 1488.76, 1522.57\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 1335.58,
+            "unit": "ms/min",
+            "extra": "runs: 1335.58, 1319.57, 1351.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2000.49,
+            "unit": "ms/min",
+            "extra": "runs: 2296.29, 1809.37, 2000.49\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 99.52,
+            "unit": "MB",
+            "extra": "runs: 83.38, 100.16, 99.52\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 42564,
+            "unit": "/min",
+            "extra": "runs: 42502.00, 42598.00, 42564.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 2828,
+            "unit": "/min",
+            "extra": "runs: 2808.00, 2828.00, 2828.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 182.78,
+            "unit": "ms/min",
+            "extra": "runs: 186.66, 181.24, 182.78\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 146.33,
+            "unit": "ms/min",
+            "extra": "runs: 141.37, 146.33, 146.99\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 780.89,
+            "unit": "ms/min",
+            "extra": "runs: 828.59, 780.89, 757.14\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
           }
         ]
       }
