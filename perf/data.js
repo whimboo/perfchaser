@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796140964930,
+  "lastUpdate": 1796140985881,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -2892,6 +2892,82 @@ window.BENCHMARK_DATA = {
             "value": 780.89,
             "unit": "ms/min",
             "extra": "runs: 828.59, 780.89, 757.14\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "840c17ff02bee6d42524fa452e748abf7386f555",
+          "message": "Reduce the overhead of the sidebar for each update\n\nSince the sidebar requests its data via messaging, which is needed for\nprivate browsing windows, the data gets copied with each update. Compared\nto master this caused about 3 to 4 times the CPU usage in the extension\nprocess. Reduce it by:\n\n- Don't include the raw data of all child processes in the entry of the\n  parent process, which made up most of the transferred data.\n- Only transfer the threads when the threads pane is shown, and request\n  the threads of a single process for its thread summary when hovering\n  over it. Compute the number of active threads per process in the\n  background page instead.\n- Connect each sidebar via a port, so that the background page only sends\n  updates when a sidebar is open, and each sidebar only gets the data it\n  needs, including the CPU history of its selected processes. This\n  replaces the broadcast after each update and the separate requests.\n- Add the onProfilerStateChanged event, so that the state of the profiler\n  no longer has to be polled. It also updates the profiler buttons right\n  away when the profiler is started or stopped elsewhere.\n- Only update the text, attributes, and tooltips of elements when their\n  value changed, because writing the same text again still replaces the\n  text node and invalidates the layout. Add the helpers for it in a new\n  dom-utils.js, which is also used by the TreeTable component.",
+          "timestamp": "2026-11-30T10:00:28Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/840c17ff02bee6d42524fa452e748abf7386f555"
+        },
+        "date": 1796140985176,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1587.92,
+            "unit": "ms/min",
+            "extra": "runs: 1587.92, 1571.34, 1667.93\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 1377.46,
+            "unit": "ms/min",
+            "extra": "runs: 1377.46, 1361.31, 1449.61\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2145.32,
+            "unit": "ms/min",
+            "extra": "runs: 2570.28, 2059.67, 2145.32\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 80.79,
+            "unit": "MB",
+            "extra": "runs: 82.73, 74.81, 80.79\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 40106,
+            "unit": "/min",
+            "extra": "runs: 40106.00, 40106.00, 41424.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 2806,
+            "unit": "/min",
+            "extra": "runs: 2788.00, 2808.00, 2806.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 195.51,
+            "unit": "ms/min",
+            "extra": "runs: 186.56, 195.51, 209.23\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 148.5,
+            "unit": "ms/min",
+            "extra": "runs: 140.73, 148.50, 156.11\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 776.3,
+            "unit": "ms/min",
+            "extra": "runs: 748.05, 776.30, 826.31\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
           }
         ]
       }
