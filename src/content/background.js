@@ -82,6 +82,12 @@ class TaskManager extends Object {
   handleMessage(request) {
     switch (request.name) {
       case "set-update-interval":
+        // An invalid interval would stop the updates. Intervals below the
+        // minimum of the options are fine, e.g. for the performance tests.
+        if (!(Number.isFinite(request.interval) && request.interval > 0)) {
+          console.error(`Invalid update interval: ${request.interval}`);
+          break;
+        }
         this.interval_process_update = request.interval;
         this.createProcessInfoAlarm();
         break;

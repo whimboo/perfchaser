@@ -46,6 +46,52 @@ describe('PerfChaser Extension - Options Interval Tests', function() {
       const newValue = await input.getAttribute('value');
       assert.strictEqual(newValue, '2', 'Interval value should be updated to 2');
     });
+
+    // The interval as used by the background script.
+    function getInterval() {
+      return driver.executeAsyncScript(`
+        const done = arguments[arguments.length - 1];
+        browser.runtime.sendMessage({ name: "get-settings" })
+          .then(settings => done(settings.interval));
+      `);
+    }
+
+    async function setValue(value) {
+      await driver.get(helper.optionsUrl);
+      const input = await driver.findElement(By.css('#update-interval-input'));
+      await input.clear();
+      await input.sendKeys('3', Key.RETURN);
+      await driver.wait(async () => await getInterval() == 3, 2000,
+        'Interval should be set to 3 first');
+
+      await input.clear();
+      await input.sendKeys(value, Key.RETURN);
+      // Let the change get handled.
+      await driver.sleep(500);
+      return input;
+    }
+
+    it('should keep the current interval if no value is entered', async function() {
+      const input = await setValue('');
+
+      assert.strictEqual(await getInterval(), 3, 'Interval should not change');
+      assert.strictEqual(await input.getAttribute('placeholder'), '3',
+        'The current interval should be shown as placeholder');
+    });
+
+    it('should limit the interval to the maximum', async function() {
+      const input = await setValue('100');
+
+      assert.strictEqual(await getInterval(), 5, 'Interval should be limited to 5');
+      assert.strictEqual(await input.getProperty('value'), '5');
+    });
+
+    it('should limit the interval to the minimum', async function() {
+      const input = await setValue('0');
+
+      assert.strictEqual(await getInterval(), 1, 'Interval should be limited to 1');
+      assert.strictEqual(await input.getProperty('value'), '1');
+    });
   });
 
   describe('Interval Application to Background Script', function() {
