@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796139589728,
+  "lastUpdate": 1796140440799,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -836,6 +836,82 @@ window.BENCHMARK_DATA = {
             "value": 512.16,
             "unit": "ms/min",
             "extra": "runs: 552.32, 512.16, 494.32\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "d26be5d4f10b079d5d2b83c1d9148c2d33f2543c",
+          "message": "Show the options in the sidebar and toggle the sidebar via the toolbar\n\n- Rename the popup to the options page, which is shown in a panel when\n  clicking the new options button at the right side of the sidebar's\n  heading, and is also available on the about:addons page. Use the\n  settings icon of Firefox for the button.\n- Close the options panel when clicking outside of it or pressing the\n  Escape key.\n- Show the current settings when opening the options.\n- Toggle the sidebar when clicking the toolbar button, which no longer\n  shows a popup.\n- Update the tests and their documentation for the options page.",
+          "timestamp": "2026-11-28T19:32:09Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/d26be5d4f10b079d5d2b83c1d9148c2d33f2543c"
+        },
+        "date": 1796140440431,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1419.56,
+            "unit": "ms/min",
+            "extra": "runs: 1419.56, 1402.05, 1514.48\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 1280,
+            "unit": "ms/min",
+            "extra": "runs: 1280.00, 1280.00, 1380.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2280.24,
+            "unit": "ms/min",
+            "extra": "runs: 2280.24, 2279.03, 2496.73\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 45.67,
+            "unit": "MB",
+            "extra": "runs: 45.67, 45.48, 45.98\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 36322,
+            "unit": "/min",
+            "extra": "runs: 36322.00, 36322.00, 36322.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 3908,
+            "unit": "/min",
+            "extra": "runs: 3908.00, 3908.00, 3904.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 190.76,
+            "unit": "ms/min",
+            "extra": "runs: 190.76, 192.59, 185.05\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 160,
+            "unit": "ms/min",
+            "extra": "runs: 160.00, 160.00, 140.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 745.44,
+            "unit": "ms/min",
+            "extra": "runs: 630.16, 745.44, 764.91\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
