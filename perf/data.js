@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796140609754,
+  "lastUpdate": 1796140621152,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -1674,6 +1674,82 @@ window.BENCHMARK_DATA = {
             "value": 771.34,
             "unit": "ms/min",
             "extra": "runs: 1156.41, 706.79, 771.34\nFirefox 163.0a1 (build 20261130211706); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "d26be5d4f10b079d5d2b83c1d9148c2d33f2543c",
+          "message": "Show the options in the sidebar and toggle the sidebar via the toolbar\n\n- Rename the popup to the options page, which is shown in a panel when\n  clicking the new options button at the right side of the sidebar's\n  heading, and is also available on the about:addons page. Use the\n  settings icon of Firefox for the button.\n- Close the options panel when clicking outside of it or pressing the\n  Escape key.\n- Show the current settings when opening the options.\n- Toggle the sidebar when clicking the toolbar button, which no longer\n  shows a popup.\n- Update the tests and their documentation for the options page.",
+          "timestamp": "2026-11-28T19:32:09Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/d26be5d4f10b079d5d2b83c1d9148c2d33f2543c"
+        },
+        "date": 1796140620547,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1066.03,
+            "unit": "ms/min",
+            "extra": "runs: 1145.33, 1019.03, 1066.03\nFirefox 163.0a1 (build 20261130211706); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 924.28,
+            "unit": "ms/min",
+            "extra": "runs: 1001.69, 890.03, 924.28\nFirefox 163.0a1 (build 20261130211706); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2310.89,
+            "unit": "ms/min",
+            "extra": "runs: 2310.89, 2242.36, 2535.45\nFirefox 163.0a1 (build 20261130211706); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 67.02,
+            "unit": "MB",
+            "extra": "runs: 66.35, 67.20, 67.02\nFirefox 163.0a1 (build 20261130211706); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 42602,
+            "unit": "/min",
+            "extra": "runs: 42606.00, 42590.00, 42602.00\nFirefox 163.0a1 (build 20261130211706); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 3488,
+            "unit": "/min",
+            "extra": "runs: 3488.00, 3488.00, 3484.00\nFirefox 163.0a1 (build 20261130211706); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 184.36,
+            "unit": "ms/min",
+            "extra": "runs: 159.73, 184.36, 204.10\nFirefox 163.0a1 (build 20261130211706); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 150.02,
+            "unit": "ms/min",
+            "extra": "runs: 126.64, 150.02, 163.46\nFirefox 163.0a1 (build 20261130211706); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 535.38,
+            "unit": "ms/min",
+            "extra": "runs: 535.38, 494.75, 601.13\nFirefox 163.0a1 (build 20261130211706); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
           }
         ]
       }
