@@ -22,6 +22,10 @@ const METRICS = [
 // to avoid warnings for tiny base values.
 const MIN_DIFFERENCE = { 'ms/min': 50, 'MB': 5, '/min': 50 };
 
+// Counters which drop below this ratio of the base, or to zero, indicate that
+// the sidebar didn't update, e.g. because of an error, and not an improvement.
+const BROKEN_RATIO = 0.1;
+
 export function median(values) {
   if (!values.length) {
     return null;
@@ -46,13 +50,16 @@ function format(value) {
  * @param {object} info
  *     Information about the environment to include in the report.
  *
- * @returns {{ markdown: string, failed: boolean, metrics: Array }}
+ * @returns {{ markdown: string, failed: boolean, broken: boolean, metrics: Array }}
+ *     "failed" is set for a regression of the IPC messages or if the sidebar
+ *     didn't update, and "broken" only for the latter.
  */
 export function createReport(results, info) {
   const hasBase = results.base?.length > 0;
   const rows = [];
   const metrics = [];
   let failed = false;
+  let broken = false;
 
   for (const metric of METRICS) {
     const values = revision => (results[revision] ?? [])
@@ -65,6 +72,13 @@ export function createReport(results, info) {
     let ratio = null;
     if (hasBase && base > 0 && head != null) {
       ratio = head / base;
+    }
+    if (metric.counter && head != null &&
+        (head == 0 || (ratio != null && ratio < BROKEN_RATIO))) {
+      status = '❌';
+      failed = true;
+      broken = true;
+    } else if (ratio != null) {
       const significant =
         Math.abs(head - base) >= MIN_DIFFERENCE[metric.unit];
       if (significant && metric.fail && ratio >= metric.fail) {
@@ -89,7 +103,7 @@ export function createReport(results, info) {
     });
     rows.push(hasBase
       ? `| ${metric.label} | ${format(base)} | ${format(head)} | ${ratio == null ? '–' : ratio.toFixed(2) + '×'} | ${status} |`
-      : `| ${metric.label} | ${format(head)} | ${metric.unit} |`);
+      : `| ${metric.label} | ${format(head)}${status ? ` ${status}` : ''} | ${metric.unit} |`);
   }
 
   const header = hasBase
@@ -108,13 +122,17 @@ export function createReport(results, info) {
     '',
     hasBase
       ? '✅ no significant change, ⚠️ possible regression (timings vary between runs), ' +
-        '❌ regression of the IPC messages, which fails the check.'
+        '❌ regression of the IPC messages, or the sidebar didn\'t update, which fails the check.'
+      : '',
+    broken
+      ? '\n**The sidebar apparently didn\'t update**, as it caused (almost) no DOM changes ' +
+        'or IPC messages. Check the sidebar for errors.'
       : '',
     '',
     `Firefox ${info.firefoxVersion ?? ''}`.trim(),
   ].join('\n');
 
-  return { markdown, failed, metrics };
+  return { markdown, failed, broken, metrics };
 }
 
 /**

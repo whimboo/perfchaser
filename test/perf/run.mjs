@@ -27,6 +27,9 @@
  *            $GITHUB_STEP_SUMMARY.
  * --fail-on-regression
  *            Exit with an error if the IPC messages regressed.
+ *
+ * If the sidebar didn't update, e.g. because of an error, the results are not
+ * written as benchmark, and it always exits with an error.
  */
 
 import fs from 'fs';
@@ -116,7 +119,8 @@ console.log('\n' + report.markdown);
 if (args.summary) {
   fs.appendFileSync(args.summary, report.markdown + '\n');
 }
-if (args.benchmark) {
+// Results of a broken sidebar would distort the stored results.
+if (args.benchmark && !report.broken) {
   const benchmark = createBenchmark(report, {
     firefoxVersion: results.head[0]?.firefoxVersion,
     firefoxBuildId: results.head[0]?.firefoxBuildId,
@@ -129,6 +133,10 @@ if (args.benchmark) {
 }
 if (args.json) {
   fs.writeFileSync(args.json, JSON.stringify({ args, results, report }, null, 2));
+}
+if (report.broken) {
+  console.error("The sidebar didn't update, so there are (almost) no DOM changes or IPC messages.");
+  process.exit(1);
 }
 if (args.failOnRegression && report.failed) {
   console.error('The number of IPC messages regressed.');
