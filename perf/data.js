@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796141680074,
+  "lastUpdate": 1796141707360,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -3272,6 +3272,82 @@ window.BENCHMARK_DATA = {
             "value": 668.87,
             "unit": "ms/min",
             "extra": "runs: 668.87, 672.70, 650.67\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "5480f35c0eac6a1b357e9b892456f49999482e43",
+          "message": "Don't show documents of private windows in non-private sidebars\n\nThe experiment API reports the documents of all processes, including the\nones of private windows, independent of whether the extension is allowed\nto run in private windows. As result the titles, URLs, and favicons of\nprivate pages were shown in the sidebar of non-private windows.\n\nLike about:processes only show the documents and tabs of either private\nor non-private windows:\n\n- Mark each document and the weights of each tab whether they belong to\n  a private window. For documents which are not part of a tab, e.g. in\n  the back-forward cache, use the process, as private web content runs\n  in separate processes.\n- Let each sidebar report whether it is shown in a private window, and\n  only send it the documents and tab estimates of the same kind. Until\n  the sidebar reported it, treat it as private.\n- Add tests for non-private and private sidebars, with and without the\n  extension being allowed in private windows.",
+          "timestamp": "2026-11-30T10:26:33Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/5480f35c0eac6a1b357e9b892456f49999482e43"
+        },
+        "date": 1796141706776,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1014.06,
+            "unit": "ms/min",
+            "extra": "runs: 948.23, 1014.06, 1051.67\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 809.35,
+            "unit": "ms/min",
+            "extra": "runs: 785.20, 809.35, 840.13\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2035.53,
+            "unit": "ms/min",
+            "extra": "runs: 2358.69, 2035.53, 2034.96\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 71.93,
+            "unit": "MB",
+            "extra": "runs: 83.31, 71.93, 71.75\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 17064,
+            "unit": "/min",
+            "extra": "runs: 16116.00, 17064.00, 18014.00\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1262,
+            "unit": "/min",
+            "extra": "runs: 1262.00, 1250.00, 1262.00\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 175.01,
+            "unit": "ms/min",
+            "extra": "runs: 183.31, 175.01, 169.00\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 136.06,
+            "unit": "ms/min",
+            "extra": "runs: 136.06, 137.49, 132.50\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 721.79,
+            "unit": "ms/min",
+            "extra": "runs: 588.04, 728.42, 721.79\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261123.321.1"
           }
         ]
       }
