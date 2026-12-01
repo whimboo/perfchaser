@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796141707360,
+  "lastUpdate": 1796142170710,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -1368,6 +1368,82 @@ window.BENCHMARK_DATA = {
             "value": 660.43,
             "unit": "ms/min",
             "extra": "runs: 656.73, 673.70, 660.43\nFirefox 163.0a1 (build 20261201090953); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "5480f35c0eac6a1b357e9b892456f49999482e43",
+          "message": "Don't show documents of private windows in non-private sidebars\n\nThe experiment API reports the documents of all processes, including the\nones of private windows, independent of whether the extension is allowed\nto run in private windows. As result the titles, URLs, and favicons of\nprivate pages were shown in the sidebar of non-private windows.\n\nLike about:processes only show the documents and tabs of either private\nor non-private windows:\n\n- Mark each document and the weights of each tab whether they belong to\n  a private window. For documents which are not part of a tab, e.g. in\n  the back-forward cache, use the process, as private web content runs\n  in separate processes.\n- Let each sidebar report whether it is shown in a private window, and\n  only send it the documents and tab estimates of the same kind. Until\n  the sidebar reported it, treat it as private.\n- Add tests for non-private and private sidebars, with and without the\n  extension being allowed in private windows.",
+          "timestamp": "2026-11-30T10:26:33Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/5480f35c0eac6a1b357e9b892456f49999482e43"
+        },
+        "date": 1796142170343,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 719.12,
+            "unit": "ms/min",
+            "extra": "runs: 727.63, 719.12, 713.47\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 620,
+            "unit": "ms/min",
+            "extra": "runs: 620.00, 620.00, 600.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1830.83,
+            "unit": "ms/min",
+            "extra": "runs: 1830.83, 1827.80, 1840.09\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 43.68,
+            "unit": "MB",
+            "extra": "runs: 43.47, 44.18, 43.68\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 16462,
+            "unit": "/min",
+            "extra": "runs: 16462.00, 16552.00, 15718.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1844,
+            "unit": "/min",
+            "extra": "runs: 1844.00, 1844.00, 1840.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 139.08,
+            "unit": "ms/min",
+            "extra": "runs: 135.53, 139.08, 142.69\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 100,
+            "unit": "ms/min",
+            "extra": "runs: 100.00, 120.00, 100.00\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 639.98,
+            "unit": "ms/min",
+            "extra": "runs: 639.98, 650.82, 639.19\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
