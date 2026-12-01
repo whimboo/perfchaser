@@ -123,6 +123,9 @@ ratio of head to base, and a status per metric:
 - ⚠️ possible regression: timings vary between runs, and the DOM changes also
   grow with new features of the sidebar, so these only warn for now
 - ❌ regression of the IPC messages, which fails with `--fail-on-regression`
+- ❌ the DOM changes or IPC messages dropped to zero or below 10 % of the
+  base, which means that the sidebar didn't update, e.g. because of an
+  error. This always fails, and the results are not stored.
 
 ### GitHub Actions
 
