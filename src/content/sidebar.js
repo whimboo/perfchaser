@@ -176,8 +176,8 @@ function updateProfileButton(button, key, label, pids) {
     title = `Profile ${label} for a few seconds.`;
   }
 
-  button.dataset.state = state;
-  button.dataset.key = key;
+  setAttr(button, "data-state", state);
+  setAttr(button, "data-key", key);
   button.pids = pids;
   setTitle(button, title);
   setAttr(button, "aria-label", title);
@@ -214,7 +214,7 @@ function createKillButton() {
 function updateKillButton(button, process) {
   // Like about:processes don't allow to kill the parent process, and also
   // not the extension process, which hosts this sidebar.
-  button.hidden = process.isParent || process.type == "extension";
+  setHidden(button, process.isParent || process.type == "extension");
   button.pid = process.pid;
 
   // Tabs with documents in web content processes get unloaded.
@@ -260,7 +260,8 @@ function createUnloadButton() {
 
 function updateUnloadButton(button, page) {
   // Only tabs can be unloaded, but not as context for selected processes.
-  button.hidden = page.type != "Tab" || page.tabId == null || page.isContext;
+  setHidden(button,
+    page.type != "Tab" || page.tabId == null || page.isContext);
   button.tabId = page.tabId;
 
   const title = `Unload tab "${getPageLabel(page)}" to free its ` +
@@ -482,27 +483,29 @@ async function updateHistoryChart() {
   );
 }
 
+// The rows of the process table by process id, so that each process keeps
+// its row when the sort order changes.
+var processRows = new Map();
+
 function updateProcessesView() {
   // Sort on each update, because the values of the processes change.
   processes = sortList("processes", processes);
 
   const content = document.getElementById("tbody-processes");
-  let reuseableRow = content.firstChild;
+  const rows = new Map();
 
   processes.forEach(process => {
-    let row;
+    let row = processRows.get(process.pid);
     let type;
     let pid;
     let cpu;
     let memory;
 
-    if (reuseableRow) {
-      row = reuseableRow;
-      type = reuseableRow.firstChild;
+    if (row) {
+      type = row.firstChild;
       pid = type.nextSibling;
       cpu = pid.nextSibling;
       memory = cpu.nextSibling;
-      reuseableRow = reuseableRow.nextSibling;
     } else {
       row = document.createElement("tr");
       type = document.createElement("td");
@@ -529,9 +532,8 @@ function updateProcessesView() {
       memory = document.createElement("td");
       memory.appendChild(document.createTextNode(""));
       row.appendChild(memory);
-
-      content.appendChild(row);
     }
+    rows.set(process.pid, row);
 
     setText(row.processName, process.type);
     updateProfileButton(
@@ -561,11 +563,8 @@ function updateProcessesView() {
     setAttr(row, "selected", selected);
   });
 
-  while (reuseableRow) {
-    var nextSibling = reuseableRow.nextSibling;
-    reuseableRow.remove();
-    reuseableRow = nextSibling;
-  }
+  placeRows(content, [...rows.values()]);
+  processRows = rows;
 
   threadTooltip.refresh();
 }
@@ -583,7 +582,7 @@ function updateSummary() {
 
   // Indicate that the shown values only apply to the selected processes.
   const selectionInfo = document.getElementById("selection-info");
-  selectionInfo.hidden = selectedProcesses.length == 0;
+  setHidden(selectionInfo, selectedProcesses.length == 0);
   setText(
     document.getElementById("selection-count"),
     selectedProcesses.length
@@ -635,6 +634,11 @@ function initPagesTree() {
     showIcons: true,
     // Only tabs and the group of documents without a tab have children.
     getKey: page => page.isGroup ? "unassigned" : page.tabId,
+    // Tabs which are only shown as context for their frames are no document
+    // of the selected processes.
+    getRowKey: page => page.isGroup ? "unassigned"
+      : page.isContext ? `context-${page.tabId}`
+      : `window-${page.outerWindowId}`,
     formatChildCount: (count, page) => {
       const noun = page.isGroup ? "document" : "frame";
       return `${count} ${noun}${count == 1 ? "" : "s"}`;
@@ -665,7 +669,7 @@ function initPagesTree() {
       updateUnloadButton(row.unloadButton, page);
       setAttr(row, "unloading", unloadedTabs.has(page.tabId));
       const pids = page.type == "Tab" ? tabPids.get(page.tabId) ?? [] : [];
-      row.profileButton.hidden = !pids.length;
+      setHidden(row.profileButton, !pids.length);
       if (pids.length) {
         updateProfileButton(
           row.profileButton,
@@ -841,6 +845,8 @@ function initThreadsTree() {
     columnCount: 3,
     // Only the group of inactive threads has children.
     getKey: () => "inactive",
+    getRowKey: thread => thread.isGroup ? "inactive"
+      : `${thread.pid}-${thread.tid}`,
     formatChildCount: count => `${count} ${count == 1 ? "thread" : "threads"}`,
     renderRow: (row, thread) => {
       const [name, pid, cpu] = row.cells;
