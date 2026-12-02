@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796193806841,
+  "lastUpdate": 1796194605729,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -1596,6 +1596,82 @@ window.BENCHMARK_DATA = {
             "value": 534.32,
             "unit": "ms/min",
             "extra": "runs: 561.62, 487.22, 534.32\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V45 96-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "b5021ae6d4ed4f7e5e5c14ba21dced9f12668d85",
+          "message": "Reuse the rows of the same item when updating the sidebar tables\n\nThe rows of the process, pages, and threads tables were reused by their\nposition. As the tables are sorted, e.g. by CPU load, the order changes\nwith most updates, and each row got all its values of another item, which\ncaused most of the DOM changes of the sidebar.\n\n- Reuse the row of the same item instead, identified by the process id,\n  the window id of a document, or the thread id, and only move the rows\n  which are out of order. The new placeRows() helper keeps the longest\n  sequence of rows which are already in the right order in place.\n- Only update the state and key of the profile buttons, and the hidden\n  state of buttons, when they changed, as writing the same value still\n  changes the DOM.\n\nWith 20 tabs and an update interval of 1 second, the sidebar now causes\nabout a quarter of the DOM changes.",
+          "timestamp": "2026-12-02T06:31:52Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/b5021ae6d4ed4f7e5e5c14ba21dced9f12668d85"
+        },
+        "date": 1796194605390,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 684.47,
+            "unit": "ms/min",
+            "extra": "runs: 684.47, 798.00, 666.98\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V45 96-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 540,
+            "unit": "ms/min",
+            "extra": "runs: 540.00, 640.00, 520.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V45 96-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1395.47,
+            "unit": "ms/min",
+            "extra": "runs: 1369.50, 1858.84, 1395.47\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V45 96-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 44.2,
+            "unit": "MB",
+            "extra": "runs: 44.20, 43.66, 44.22\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V45 96-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 3796,
+            "unit": "/min",
+            "extra": "runs: 3694.00, 3982.00, 3796.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V45 96-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1844,
+            "unit": "/min",
+            "extra": "runs: 1844.00, 1840.00, 1844.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V45 96-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 130.47,
+            "unit": "ms/min",
+            "extra": "runs: 135.37, 130.47, 102.83\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V45 96-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 100,
+            "unit": "ms/min",
+            "extra": "runs: 100.00, 100.00, 80.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V45 96-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 580.12,
+            "unit": "ms/min",
+            "extra": "runs: 589.81, 580.12, 509.50\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V45 96-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
