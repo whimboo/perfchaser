@@ -177,7 +177,8 @@ changes of the user interface:
 - The options
 
 For screenshots which only change when the user interface changes, the
-sidebar is loaded in a tab of 420x760 pixels, disconnected from the
+sidebar is loaded in a tab of 420x760 pixels in a headless Firefox, which
+isn't limited by the size of the screen, disconnected from the
 background page, and gets fixed data instead (see `test/visual/fixture.mjs`).
 Animations, transitions, and the text cursor are turned off.
 
@@ -203,7 +204,6 @@ states:
 
 - ✅ unchanged
 - 🔍 changed: the number of changed pixels, and the area which contains them
-  (in pixels of the screenshots, which are twice the size on HiDPI screens)
 - ⚠️ unstable: the base revision gets captured twice, before and after the
   head revision, and its two screenshots differ. So differences to the head
   might not be caused by the changes.

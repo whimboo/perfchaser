@@ -194,7 +194,9 @@ export async function capture({ extensionPath, outputDir }) {
   fs.mkdirSync(outputDir, { recursive: true });
   const errors = {};
 
-  const helper = new FirefoxExtensionHelper({ extensionPath, verbose: false });
+  // Headless, as the size of the page isn't limited by the size of the
+  // screen then, which is too small on some runners of GitHub Actions.
+  const helper = new FirefoxExtensionHelper({ extensionPath, verbose: false, headless: true });
   const driver = await helper.init();
   const capabilities = await driver.getCapabilities();
   const firefox = `Firefox ${capabilities.get('browserVersion')}`;

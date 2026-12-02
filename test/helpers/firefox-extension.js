@@ -18,6 +18,7 @@ class FirefoxExtensionHelper {
   #driver;
   #extensionId;
   #extensionPath;
+  #headless;
   #internalId;
   #verbose;
 
@@ -29,10 +30,14 @@ class FirefoxExtensionHelper {
    * @param {boolean=} options.verbose
    *     Whether geckodriver and Marionette should log verbosely. Performance
    *     tests turn it off, as trace logging adds work to Firefox.
+   * @param {boolean=} options.headless
+   *     Whether to start Firefox in headless mode, which isn't limited by
+   *     the size of the screen, e.g. for screenshots of a fixed size.
    */
-  constructor({ extensionPath = EXTENSION_PATH, verbose = true } = {}) {
+  constructor({ extensionPath = EXTENSION_PATH, verbose = true, headless = false } = {}) {
     this.#extensionId = 'perfchaser@hskupin.info';
     this.#extensionPath = extensionPath;
+    this.#headless = headless;
     this.#verbose = verbose;
 
     this.#baseUrl = null;
@@ -104,6 +109,10 @@ class FirefoxExtensionHelper {
     // Set Firefox preferences required for WebExtension Experiments
     options.setPreference('extensions.experiments.enabled', true);
     options.setPreference('xpinstall.signatures.required', false);
+
+    if (this.#headless) {
+      options.addArguments('-headless');
+    }
 
     // Use Firefox Nightly by default (required for WebExtension Experiments)
     // Can be overridden with FIREFOX_BINARY environment variable

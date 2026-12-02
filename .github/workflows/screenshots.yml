@@ -73,14 +73,9 @@ jobs:
           # The path of the installed Nightly, as the one found via the PATH
           # might be a different Firefox, or lacks the ".exe" on Windows.
           FIREFOX_BINARY: ${{ steps.firefox.outputs.firefox-path }}
+        # Firefox runs headless, so no display is needed on Linux.
         run: |
-          runner=()
-          if [ "$RUNNER_OS" = "Linux" ]; then
-            # The default screen of xvfb-run is too small, and only has
-            # 8 bit colors.
-            runner=(xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24")
-          fi
-          "${runner[@]}" node test/visual/run.mjs \
+          node test/visual/run.mjs \
             --head src \
             --base ../base/src \
             --output ../visual-results \
