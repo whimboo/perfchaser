@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796193797429,
+  "lastUpdate": 1796193806841,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -3880,6 +3880,82 @@ window.BENCHMARK_DATA = {
             "value": 687.06,
             "unit": "ms/min",
             "extra": "runs: 671.84, 712.23, 687.06\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "496f2bc15b1d4578836f62a4d1f56241bc602e1a",
+          "message": "Get the processes of a tab from its documents instead of the tab weights\n\nThe tab weights are meant to split the memory usage and CPU load of\nprocesses between tabs. Finding the processes to profile for a tab only\nneeds the documents of the tab, including its frames, which already have\nthe id of their tab. So the tab weights are only used for the estimates\nagain.\n\nThe processes of all tabs get collected once per update, instead of\nsearching them for each row of the pages table.",
+          "timestamp": "2026-12-01T16:17:43Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/496f2bc15b1d4578836f62a4d1f56241bc602e1a"
+        },
+        "date": 1796193806537,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 846.2,
+            "unit": "ms/min",
+            "extra": "runs: 883.18, 812.85, 846.20\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 701.98,
+            "unit": "ms/min",
+            "extra": "runs: 729.64, 657.12, 701.98\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1834.63,
+            "unit": "ms/min",
+            "extra": "runs: 2203.25, 1464.29, 1834.63\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 75.35,
+            "unit": "MB",
+            "extra": "runs: 75.84, 70.84, 75.35\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 16740,
+            "unit": "/min",
+            "extra": "runs: 15858.00, 17308.00, 16740.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1260,
+            "unit": "/min",
+            "extra": "runs: 1260.00, 1264.00, 1240.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 143.98,
+            "unit": "ms/min",
+            "extra": "runs: 143.75, 143.98, 145.96\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 116.02,
+            "unit": "ms/min",
+            "extra": "runs: 115.67, 116.02, 117.31\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 651.53,
+            "unit": "ms/min",
+            "extra": "runs: 648.82, 670.82, 651.53\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
           }
         ]
       }
