@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796195581761,
+  "lastUpdate": 1796195591436,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -4336,6 +4336,82 @@ window.BENCHMARK_DATA = {
             "value": 744.34,
             "unit": "ms/min",
             "extra": "runs: 650.66, 761.74, 744.34\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "db2e7ab8e5c1ce457bfe4ebbddfb27a8585dad4e",
+          "message": "Link to the stored performance results in the pull request comment",
+          "timestamp": "2026-12-02T06:44:16Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/db2e7ab8e5c1ce457bfe4ebbddfb27a8585dad4e"
+        },
+        "date": 1796195591010,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1131.37,
+            "unit": "ms/min",
+            "extra": "runs: 1045.85, 1131.37, 1190.79\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 847.19,
+            "unit": "ms/min",
+            "extra": "runs: 786.84, 847.19, 906.68\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1816.63,
+            "unit": "ms/min",
+            "extra": "runs: 2221.74, 1816.63, 1781.84\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 75.35,
+            "unit": "MB",
+            "extra": "runs: 76.08, 75.24, 75.35\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4310,
+            "unit": "/min",
+            "extra": "runs: 4356.00, 4310.00, 4028.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1298,
+            "unit": "/min",
+            "extra": "runs: 1290.00, 1298.00, 1326.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 167.55,
+            "unit": "ms/min",
+            "extra": "runs: 167.55, 180.34, 165.20\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 131.77,
+            "unit": "ms/min",
+            "extra": "runs: 125.43, 143.44, 131.77\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 712.25,
+            "unit": "ms/min",
+            "extra": "runs: 639.37, 756.81, 712.25\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
           }
         ]
       }
