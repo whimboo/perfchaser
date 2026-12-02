@@ -126,9 +126,18 @@ function handleUpdate(update) {
     }
   }
   // Unloaded tabs no longer have documents in any process.
+  const tabIds = new Set(getPageInfo().map(page => page.tabId));
   for (const tabId of unloadedTabs) {
-    if (!getPageInfo().some(page => page.tabId == tabId)) {
+    if (!tabIds.has(tabId)) {
       unloadedTabs.delete(tabId);
+    }
+  }
+  // Forget the icons of closed and unloaded tabs, which otherwise would be
+  // kept for the lifetime of the sidebar. Unloaded tabs request it again
+  // when they get loaded.
+  for (const tabId of tabIconCache.keys()) {
+    if (!tabIds.has(tabId)) {
+      tabIconCache.delete(tabId);
     }
   }
   updateViews();
