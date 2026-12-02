@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796142197422,
+  "lastUpdate": 1796193410939,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -1444,6 +1444,82 @@ window.BENCHMARK_DATA = {
             "value": 639.98,
             "unit": "ms/min",
             "extra": "runs: 639.98, 650.82, 639.19\nFirefox 163.0a1 (build 20261201090953); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "496f2bc15b1d4578836f62a4d1f56241bc602e1a",
+          "message": "Get the processes of a tab from its documents instead of the tab weights\n\nThe tab weights are meant to split the memory usage and CPU load of\nprocesses between tabs. Finding the processes to profile for a tab only\nneeds the documents of the tab, including its frames, which already have\nthe id of their tab. So the tab weights are only used for the estimates\nagain.\n\nThe processes of all tabs get collected once per update, instead of\nsearching them for each row of the pages table.",
+          "timestamp": "2026-12-01T16:17:43Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/496f2bc15b1d4578836f62a4d1f56241bc602e1a"
+        },
+        "date": 1796193410280,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 891.38,
+            "unit": "ms/min",
+            "extra": "runs: 897.24, 807.89, 891.38\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 760,
+            "unit": "ms/min",
+            "extra": "runs: 780.00, 680.00, 760.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2095.48,
+            "unit": "ms/min",
+            "extra": "runs: 2195.86, 2028.86, 2095.48\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 43.74,
+            "unit": "MB",
+            "extra": "runs: 44.22, 43.67, 43.74\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 17124,
+            "unit": "/min",
+            "extra": "runs: 16686.00, 17124.00, 17258.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1844,
+            "unit": "/min",
+            "extra": "runs: 1844.00, 1844.00, 1844.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 169.2,
+            "unit": "ms/min",
+            "extra": "runs: 170.07, 167.31, 169.20\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 140,
+            "unit": "ms/min",
+            "extra": "runs: 140.00, 120.00, 140.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 735.68,
+            "unit": "ms/min",
+            "extra": "runs: 727.42, 735.68, 742.74\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
