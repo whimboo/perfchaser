@@ -134,11 +134,15 @@ export async function measure({
     // Scenario: number of IPC messages of the main thread of the extension
     // process while the sidebar is open, via the profiler.
     const ipcMessages = await chrome(driver, () => countIpcMessages(driver, seconds));
+    sidebarOpen.pagesMemory =
+      await chrome(driver, () => measurePagesMemory(driver, helper.internalId));
 
     // Scenario: sidebar closed, only the background page runs.
     await driver.get('about:blank');
     await settle();
     const sidebarClosed = await chrome(driver, () => measureCpu(driver, seconds));
+    sidebarClosed.pagesMemory =
+      await chrome(driver, () => measurePagesMemory(driver, helper.internalId));
 
     // Metrics which are not available, e.g. on some platforms, stay null.
     const normalize = metrics => Object.fromEntries(
@@ -207,6 +211,34 @@ function measureCpu(driver, seconds) {
       });
     })();
   `, seconds);
+}
+
+// Memory in MB of the pages of the extension itself, e.g. its background page
+// and sidebar, in contrast to the memory of the whole extension process, which
+// is shared with other extensions. It's the sum of the "explicit" memory
+// reports, as shown in about:memory, which belong to the extension, i.e.
+// include its moz-extension: URL. The reports replace the slashes of URLs
+// with backslashes.
+function measurePagesMemory(driver, internalId) {
+  return driver.executeAsyncScript(`
+    const [internalId, done] = arguments;
+    const manager = Cc["@mozilla.org/memory-reporter-manager;1"]
+      .getService(Ci.nsIMemoryReporterManager);
+    const url = "moz-extension:\\\\\\\\" + internalId + "\\\\";
+    let bytes = 0;
+    manager.getReports(
+      (process, path, kind, units, amount) => {
+        if (units == Ci.nsIMemoryReporter.UNITS_BYTES &&
+            path.startsWith("explicit/") && path.includes(url)) {
+          bytes += amount;
+        }
+      },
+      null,
+      () => done(bytes / 1048576),
+      null,
+      false
+    );
+  `, internalId);
 }
 
 // Number of IPC messages sent and received by the main thread of the
