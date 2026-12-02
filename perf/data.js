@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796209945571,
+  "lastUpdate": 1796209955183,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -4564,6 +4564,82 @@ window.BENCHMARK_DATA = {
             "value": 712.25,
             "unit": "ms/min",
             "extra": "runs: 639.37, 756.81, 712.25\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "27b77290c6e4e52a493f187f6a3160fbf54c7390",
+          "message": "Take the screenshots in a headless Firefox\n\nThe screen of the macOS runners is too small for a page of the size of the\nscreenshots, so that all of them failed. Headless Firefox isn't limited by\nthe size of the screen, and doesn't need a display on Linux.",
+          "timestamp": "2026-12-02T08:03:36Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/27b77290c6e4e52a493f187f6a3160fbf54c7390"
+        },
+        "date": 1796209954776,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 911.73,
+            "unit": "ms/min",
+            "extra": "runs: 843.23, 911.73, 913.24\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 691.7,
+            "unit": "ms/min",
+            "extra": "runs: 652.35, 691.70, 691.98\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1638.09,
+            "unit": "ms/min",
+            "extra": "runs: 1793.14, 1606.19, 1638.09\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 76.31,
+            "unit": "MB",
+            "extra": "runs: 76.31, 75.46, 76.36\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4122,
+            "unit": "/min",
+            "extra": "runs: 3934.00, 4242.00, 4122.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1260,
+            "unit": "/min",
+            "extra": "runs: 1262.00, 1260.00, 1260.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 139.51,
+            "unit": "ms/min",
+            "extra": "runs: 140.01, 138.13, 139.51\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 111.75,
+            "unit": "ms/min",
+            "extra": "runs: 105.83, 111.75, 111.94\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 605.68,
+            "unit": "ms/min",
+            "extra": "runs: 625.90, 591.23, 605.68\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
           }
         ]
       }
