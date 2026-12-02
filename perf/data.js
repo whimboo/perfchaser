@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796229854489,
+  "lastUpdate": 1796229865990,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -3130,6 +3130,94 @@ window.BENCHMARK_DATA = {
             "value": 999.58,
             "unit": "ms/min",
             "extra": "runs: 999.58, 998.26, 1009.30\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "c364ad9a48410b8c8311a120b7c8a049083734ea",
+          "message": "Measure the memory of the extension pages in the performance tests\n\nThe memory of the extension process is shared with other extensions, so a\nchange of the memory of PerfChaser itself is hard to notice. Sum up the\n\"explicit\" memory reports of about:memory which belong to the pages of the\nextension, i.e. include its moz-extension: URL, with the sidebar open and\nclosed.\n\nAs the pages only use a few MB, differences of 1 MB are already reported,\ninstead of 5 MB as for the memory of the extension process.",
+          "timestamp": "2026-12-02T15:54:22Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/c364ad9a48410b8c8311a120b7c8a049083734ea"
+        },
+        "date": 1796229865124,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1271.56,
+            "unit": "ms/min",
+            "extra": "runs: 1271.56, 909.89, 1673.06\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 985.9,
+            "unit": "ms/min",
+            "extra": "runs: 985.90, 698.12, 1321.29\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 4713.83,
+            "unit": "ms/min",
+            "extra": "runs: 4713.83, 3092.48, 5204.85\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 68.57,
+            "unit": "MB",
+            "extra": "runs: 68.79, 67.27, 68.57\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar open",
+            "value": 7.65,
+            "unit": "MB",
+            "extra": "runs: 7.65, 7.60, 7.72\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4380,
+            "unit": "/min",
+            "extra": "runs: 4380.00, 4078.00, 4476.00\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1478,
+            "unit": "/min",
+            "extra": "runs: 1444.00, 1486.00, 1478.00\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 416.74,
+            "unit": "ms/min",
+            "extra": "runs: 266.97, 449.12, 416.74\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 340.05,
+            "unit": "ms/min",
+            "extra": "runs: 207.22, 367.88, 340.05\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 954.25,
+            "unit": "ms/min",
+            "extra": "runs: 585.37, 1476.15, 954.25\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar closed",
+            "value": 4.91,
+            "unit": "MB",
+            "extra": "runs: 4.80, 4.93, 4.91\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
           }
         ]
       }
