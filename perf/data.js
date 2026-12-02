@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796217937869,
+  "lastUpdate": 1796217947003,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -4792,6 +4792,82 @@ window.BENCHMARK_DATA = {
             "value": 605.68,
             "unit": "ms/min",
             "extra": "runs: 625.90, 591.23, 605.68\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]",
+            "email": "49699333+dependabot[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "f6583a19917c0a376d201c3486276d103c503cd0",
+          "message": "Bump cross-spawn from 7.0.6 to 7.1.2\n\nBumps [cross-spawn](https://github.com/moxystudio/node-cross-spawn) from 7.0.6 to 7.1.2.\n- [Release notes](https://github.com/moxystudio/node-cross-spawn/releases)\n- [Changelog](https://github.com/moxystudio/node-cross-spawn/blob/master/CHANGELOG.md)\n- [Commits](https://github.com/moxystudio/node-cross-spawn/compare/v7.0.6...v7.1.2)\n\n---\nupdated-dependencies:\n- dependency-name: cross-spawn\n  dependency-version: 7.1.2\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-02T13:05:41Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/f6583a19917c0a376d201c3486276d103c503cd0"
+        },
+        "date": 1796217946616,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1150.44,
+            "unit": "ms/min",
+            "extra": "runs: 1179.67, 1103.99, 1150.44\nFirefox 163.0a1 (build 20261202095609); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 873.35,
+            "unit": "ms/min",
+            "extra": "runs: 884.33, 831.49, 873.35\nFirefox 163.0a1 (build 20261202095609); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2053.45,
+            "unit": "ms/min",
+            "extra": "runs: 2386.91, 1933.60, 2053.45\nFirefox 163.0a1 (build 20261202095609); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 75.47,
+            "unit": "MB",
+            "extra": "runs: 75.04, 75.47, 75.82\nFirefox 163.0a1 (build 20261202095609); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4380,
+            "unit": "/min",
+            "extra": "runs: 4402.00, 4088.00, 4380.00\nFirefox 163.0a1 (build 20261202095609); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1282,
+            "unit": "/min",
+            "extra": "runs: 1274.00, 1290.00, 1282.00\nFirefox 163.0a1 (build 20261202095609); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 157.89,
+            "unit": "ms/min",
+            "extra": "runs: 157.89, 163.46, 153.93\nFirefox 163.0a1 (build 20261202095609); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 126.32,
+            "unit": "ms/min",
+            "extra": "runs: 126.32, 129.01, 121.76\nFirefox 163.0a1 (build 20261202095609); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 672.06,
+            "unit": "ms/min",
+            "extra": "runs: 672.06, 709.82, 668.47\nFirefox 163.0a1 (build 20261202095609); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
           }
         ]
       }
