@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796195591436,
+  "lastUpdate": 1796209934248,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -1748,6 +1748,82 @@ window.BENCHMARK_DATA = {
             "value": 518.14,
             "unit": "ms/min",
             "extra": "runs: 502.99, 518.14, 523.82\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "27b77290c6e4e52a493f187f6a3160fbf54c7390",
+          "message": "Take the screenshots in a headless Firefox\n\nThe screen of the macOS runners is too small for a page of the size of the\nscreenshots, so that all of them failed. Headless Firefox isn't limited by\nthe size of the screen, and doesn't need a display on Linux.",
+          "timestamp": "2026-12-02T08:03:36Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/27b77290c6e4e52a493f187f6a3160fbf54c7390"
+        },
+        "date": 1796209933895,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 878.01,
+            "unit": "ms/min",
+            "extra": "runs: 802.89, 878.01, 888.31\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 680,
+            "unit": "ms/min",
+            "extra": "runs: 620.00, 680.00, 700.00\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1806.06,
+            "unit": "ms/min",
+            "extra": "runs: 1708.86, 1806.06, 1826.95\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 44.17,
+            "unit": "MB",
+            "extra": "runs: 44.20, 43.78, 44.17\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 3972,
+            "unit": "/min",
+            "extra": "runs: 3972.00, 3912.00, 4090.00\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1844,
+            "unit": "/min",
+            "extra": "runs: 1844.00, 1844.00, 1840.00\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 145.53,
+            "unit": "ms/min",
+            "extra": "runs: 147.98, 139.23, 145.53\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 120,
+            "unit": "ms/min",
+            "extra": "runs: 120.00, 100.00, 120.00\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 504.39,
+            "unit": "ms/min",
+            "extra": "runs: 504.39, 500.13, 525.95\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
