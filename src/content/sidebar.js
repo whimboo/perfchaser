@@ -435,6 +435,8 @@ function updateViews() {
 // Left edge of the chart data, so that it doesn't overlap the labels of the
 // grid lines. Has to match the x1 attribute of the grid lines in sidebar.html.
 const HISTORY_CHART_LEFT = 27;
+// Has to match HISTORY_ENTRIES in background.js, which keeps the CPU load of
+// that many updates.
 const HISTORY_CHART_ENTRIES = 60;
 
 function updateHistoryChartScale() {
