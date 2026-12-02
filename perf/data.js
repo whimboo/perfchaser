@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796195564325,
+  "lastUpdate": 1796195581761,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -2662,6 +2662,82 @@ window.BENCHMARK_DATA = {
             "value": 1010.45,
             "unit": "ms/min",
             "extra": "runs: 1010.45, 871.83, 1196.38\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "db2e7ab8e5c1ce457bfe4ebbddfb27a8585dad4e",
+          "message": "Link to the stored performance results in the pull request comment",
+          "timestamp": "2026-12-02T06:44:16Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/db2e7ab8e5c1ce457bfe4ebbddfb27a8585dad4e"
+        },
+        "date": 1796195581022,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 958.76,
+            "unit": "ms/min",
+            "extra": "runs: 625.53, 958.76, 963.70\nFirefox 163.0a1 (build 20261201213352); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 664.05,
+            "unit": "ms/min",
+            "extra": "runs: 431.76, 664.05, 679.27\nFirefox 163.0a1 (build 20261201213352); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2158.48,
+            "unit": "ms/min",
+            "extra": "runs: 1764.85, 2158.48, 2305.90\nFirefox 163.0a1 (build 20261201213352); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 67.91,
+            "unit": "MB",
+            "extra": "runs: 67.91, 67.06, 68.21\nFirefox 163.0a1 (build 20261201213352); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4316,
+            "unit": "/min",
+            "extra": "runs: 4184.00, 4316.00, 4582.00\nFirefox 163.0a1 (build 20261201213352); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1478,
+            "unit": "/min",
+            "extra": "runs: 1478.00, 1478.00, 1478.00\nFirefox 163.0a1 (build 20261201213352); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 264.12,
+            "unit": "ms/min",
+            "extra": "runs: 128.36, 264.12, 338.53\nFirefox 163.0a1 (build 20261201213352); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 208.87,
+            "unit": "ms/min",
+            "extra": "runs: 95.38, 208.87, 271.14\nFirefox 163.0a1 (build 20261201213352); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 915.18,
+            "unit": "ms/min",
+            "extra": "runs: 406.19, 915.18, 1122.69\nFirefox 163.0a1 (build 20261201213352); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
           }
         ]
       }
