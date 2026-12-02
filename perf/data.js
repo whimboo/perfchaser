@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796194605729,
+  "lastUpdate": 1796194616977,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -2510,6 +2510,82 @@ window.BENCHMARK_DATA = {
             "value": 797.59,
             "unit": "ms/min",
             "extra": "runs: 689.53, 916.85, 797.59\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "b5021ae6d4ed4f7e5e5c14ba21dced9f12668d85",
+          "message": "Reuse the rows of the same item when updating the sidebar tables\n\nThe rows of the process, pages, and threads tables were reused by their\nposition. As the tables are sorted, e.g. by CPU load, the order changes\nwith most updates, and each row got all its values of another item, which\ncaused most of the DOM changes of the sidebar.\n\n- Reuse the row of the same item instead, identified by the process id,\n  the window id of a document, or the thread id, and only move the rows\n  which are out of order. The new placeRows() helper keeps the longest\n  sequence of rows which are already in the right order in place.\n- Only update the state and key of the profile buttons, and the hidden\n  state of buttons, when they changed, as writing the same value still\n  changes the DOM.\n\nWith 20 tabs and an update interval of 1 second, the sidebar now causes\nabout a quarter of the DOM changes.",
+          "timestamp": "2026-12-02T06:31:52Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/b5021ae6d4ed4f7e5e5c14ba21dced9f12668d85"
+        },
+        "date": 1796194616227,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 951.48,
+            "unit": "ms/min",
+            "extra": "runs: 1283.96, 951.48, 918.11\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 706.09,
+            "unit": "ms/min",
+            "extra": "runs: 1022.27, 706.09, 700.78\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 3021.13,
+            "unit": "ms/min",
+            "extra": "runs: 3906.76, 2879.19, 3021.13\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 67.35,
+            "unit": "MB",
+            "extra": "runs: 55.32, 67.35, 67.66\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4202,
+            "unit": "/min",
+            "extra": "runs: 4476.00, 4202.00, 3996.00\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1474,
+            "unit": "/min",
+            "extra": "runs: 1482.00, 1468.00, 1474.00\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 351.29,
+            "unit": "ms/min",
+            "extra": "runs: 259.32, 351.29, 435.67\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 269.51,
+            "unit": "ms/min",
+            "extra": "runs: 206.74, 269.51, 339.27\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 1010.45,
+            "unit": "ms/min",
+            "extra": "runs: 1010.45, 871.83, 1196.38\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
           }
         ]
       }
