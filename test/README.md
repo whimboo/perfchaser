@@ -140,7 +140,8 @@ each push while the label is set, or start the workflow manually via "Run
 workflow", which also allows to select another revision to compare with.
 
 For pull requests from branches of this repository the report is also posted
-as a comment, which gets updated with each run.
+as a comment, which gets updated with each run. It links to the charts of
+the stored results, to see how the values usually vary on that platform.
 
 ### Stored results
 
