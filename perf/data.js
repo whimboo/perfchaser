@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796194627987,
+  "lastUpdate": 1796195564325,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -1672,6 +1672,82 @@ window.BENCHMARK_DATA = {
             "value": 580.12,
             "unit": "ms/min",
             "extra": "runs: 589.81, 580.12, 509.50\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V45 96-Core Processor (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "db2e7ab8e5c1ce457bfe4ebbddfb27a8585dad4e",
+          "message": "Link to the stored performance results in the pull request comment",
+          "timestamp": "2026-12-02T06:44:16Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/db2e7ab8e5c1ce457bfe4ebbddfb27a8585dad4e"
+        },
+        "date": 1796195563162,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 868.77,
+            "unit": "ms/min",
+            "extra": "runs: 772.99, 868.77, 911.91\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 680,
+            "unit": "ms/min",
+            "extra": "runs: 620.00, 680.00, 720.00\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1794.09,
+            "unit": "ms/min",
+            "extra": "runs: 1749.19, 1794.09, 1875.22\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 43.96,
+            "unit": "MB",
+            "extra": "runs: 43.70, 43.96, 44.07\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 3964,
+            "unit": "/min",
+            "extra": "runs: 3816.00, 3964.00, 3968.00\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1840,
+            "unit": "/min",
+            "extra": "runs: 1840.00, 1844.00, 1840.00\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 142.77,
+            "unit": "ms/min",
+            "extra": "runs: 142.77, 144.71, 142.46\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 120,
+            "unit": "ms/min",
+            "extra": "runs: 120.00, 120.00, 100.00\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 518.14,
+            "unit": "ms/min",
+            "extra": "runs: 502.99, 518.14, 523.82\nFirefox 163.0a1 (build 20261201213352); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
           }
         ]
       }
