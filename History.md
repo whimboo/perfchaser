@@ -1,3 +1,27 @@
+1.0.0 / 2026-12-02
+==================
+
+  * Overhaul the sidebar UI (#144)
+  * Fix sidebar not showing any data in private browsing windows (#145)
+  * Assign frames to their tab and mark them for the active tab (#146)
+  * Select the related tab when clicking on a page (#147)
+  * Show the pages as tree with the frames grouped under their tab (#148)
+  * Show the estimated memory usage per tab in the pages table (#149)
+  * Show active and inactive threads similar to about:processes (#150)
+  * Allow to profile processes and tabs similar to about:processes (#151)
+  * Allow to kill processes from the process table (#152)
+  * Allow to unload tabs from the pages table (#153)
+  * Show the estimated CPU load per tab in the pages table (#154)
+  * Show the options in the sidebar and toggle the sidebar via the toolbar (#155)
+  * Reduce the overhead of the sidebar for each update (#156)
+  * Don't show documents of private windows in non-private sidebars (#157)
+  * Don't stop the updates when an invalid update interval gets entered (#159)
+  * Get the processes of a tab from its documents instead of the tab weights (#160)
+  * Reuse the rows of the same item when updating the sidebar tables (#161)
+  * Add performance tests which run in GitHub Actions (#140)
+  * Add screenshot tests of the sidebar in light and dark mode (#163)
+  * Upgrade to web-ext 10.6.0 (#130)
+
 0.9.1 / 2026-05-05
 ==================
 
