@@ -3,8 +3,9 @@ const NS_PER_MS = 1000 * 1000;
 // TODO: read from settings
 const INTERVAL_PROCESS_UPDATE = 5; // seconds
 
-// TODO: read from settings
-const MAX_BUFFER_ENTRIES = 60 / INTERVAL_PROCESS_UPDATE * 5; // 5 minutes
+// Number of updates to keep the CPU load for, which is the number of entries
+// the chart of the sidebar shows, see HISTORY_CHART_ENTRIES in sidebar.js.
+const HISTORY_ENTRIES = 60;
 
 class TaskManager extends Object {
   constructor() {
@@ -18,7 +19,12 @@ class TaskManager extends Object {
     this.interval_process_update = INTERVAL_PROCESS_UPDATE;
 
     this.lastSnapshotTime;
-    this.processesBuffer = [];
+    // The processes of the last update, with all their details.
+    this.currentProcessList = null;
+    // The CPU load per process id of the last updates, oldest first. Only the
+    // CPU load is kept, as full process lists of all updates would need a lot
+    // of memory, e.g. for the threads.
+    this.cpuHistory = [];
     // Weights to split the resources of processes between tabs.
     this.tabWeights = [];
 
@@ -54,10 +60,6 @@ class TaskManager extends Object {
     return this.cpuInfo.count;
   }
 
-  get currentProcessList() {
-    return this.processesBuffer[this.processesBuffer.length - 1];
-  }
-
   get os() {
     return this.platformInfo.os;
   }
@@ -69,7 +71,7 @@ class TaskManager extends Object {
 
     // Makes sure we have initial data to compare with when the
     // first alarm for refreshProcesses is fired.
-    if (this.processesBuffer.length == 0) {
+    if (!this.currentProcessList) {
       await this.updateProcesses();
     }
 
@@ -186,10 +188,13 @@ class TaskManager extends Object {
       return process;
     });
 
-    this.processesBuffer.push(mappedProcesses);
+    this.currentProcessList = mappedProcesses;
     this.tabWeights = tabWeights;
-    if (this.processesBuffer.length > MAX_BUFFER_ENTRIES) {
-      this.processesBuffer.splice(0, 1);
+    this.cpuHistory.push(
+      new Map(mappedProcesses.map(process => [process.pid, process.cpuTotal]))
+    );
+    if (this.cpuHistory.length > HISTORY_ENTRIES) {
+      this.cpuHistory.shift();
     }
   }
 
@@ -275,13 +280,14 @@ class TaskManager extends Object {
   }
 
   getHistory(pids = []) {
-    return this.processesBuffer.map(processes => {
-      return processes.reduce((val, proc) => {
-        if (pids.length == 0 || pids.includes(proc.pid)) {
-          val.cpuTotal = val.cpuTotal + proc.cpuTotal;
+    return this.cpuHistory.map(cpuByPid => {
+      let cpuTotal = 0;
+      for (const [pid, cpu] of cpuByPid) {
+        if (pids.length == 0 || pids.includes(pid)) {
+          cpuTotal += cpu;
         }
-        return val;
-      }, { cpuTotal: 0 });
+      }
+      return { cpuTotal };
     });
   }
 }
