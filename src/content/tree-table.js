@@ -3,8 +3,9 @@
  *
  * Nodes are rendered as table rows, whereby the first cell of each row
  * contains a toggle to expand or collapse the children of a node. Only the
- * rows of visible nodes are created, and existing rows are reused when the
- * tree gets updated to keep the number of DOM operations low.
+ * rows of visible nodes are created, and the existing row of an item, as
+ * identified by its row key, is reused when the tree gets updated to keep
+ * the number of DOM operations low, e.g. when the sort order changes.
  *
  * The expanded state of nodes is remembered by their key. Clicking on the
  * toggle with the Alt key pressed expands or collapses all nodes.
@@ -16,6 +17,7 @@
  *   const tree = new TreeTable(tbody, {
  *     columnCount: 2,
  *     getKey: item => item.id,
+ *     getRowKey: item => item.id,
  *     isExpandedByDefault: item => false,
  *     formatChildCount: (count, item) => `${count} children`,
  *     showIcons: true,
@@ -32,6 +34,8 @@ class TreeTable {
   #expanded = new Map();
   #nodes = [];
   #options;
+  // The rows of the last update by their row key.
+  #rows = new Map();
   #tbody;
 
   /**
@@ -42,6 +46,9 @@ class TreeTable {
    *     Number of cells per row.
    * @param {Function} options.getKey
    *     Returns a stable key for an item to remember its expanded state.
+   * @param {Function} options.getRowKey
+   *     Returns a key which identifies the row of an item, so that it gets
+   *     reused for the same item. Has to be unique for all items in the tree.
    * @param {Function} options.renderRow
    *     Fills the cells of a row for an item. The text of the first cell has
    *     to be set via `row.label`.
@@ -152,17 +159,20 @@ class TreeTable {
   }
 
   #render() {
-    let reusableRow = this.#tbody.firstChild;
+    const rows = new Map();
+    const orderedRows = [];
 
     const renderNode = (node, level) => {
-      let row;
-      if (reusableRow) {
-        row = reusableRow;
-        reusableRow = reusableRow.nextSibling;
-      } else {
+      const key = this.#options.getRowKey(node.item);
+      let row = this.#rows.get(key);
+      if (!row || rows.has(key)) {
+        // Keys should be unique, but don't fail if they are not.
         row = this.#createRow();
-        this.#tbody.appendChild(row);
       }
+      if (!rows.has(key)) {
+        rows.set(key, row);
+      }
+      orderedRows.push(row);
 
       const childCount = node.children?.length ?? 0;
       const expanded = this.isExpanded(node);
@@ -197,10 +207,7 @@ class TreeTable {
       renderNode(node, 1);
     }
 
-    while (reusableRow) {
-      const nextSibling = reusableRow.nextSibling;
-      reusableRow.remove();
-      reusableRow = nextSibling;
-    }
+    placeRows(this.#tbody, orderedRows);
+    this.#rows = rows;
   }
 }
