@@ -127,6 +127,15 @@
               "strict_min_version": "128"
             }
           }
+        },
+        {
+          "version": "1.0.0",
+          "update_link": "https://github.com/whimboo/perfchaser/releases/download/v1.0.0/perfchaser-1.0.0.xpi",
+          "browser_specific_settings": {
+            "gecko": {
+              "strict_min_version": "128"
+            }
+          }
         }
       ]
     }
