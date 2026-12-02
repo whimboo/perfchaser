@@ -9,6 +9,9 @@ const METRICS = [
   { scenario: 'sidebarOpen', name: 'extensionMainThreadCpu', label: 'Extension main thread CPU, sidebar open', unit: 'ms/min', warn: 1.3 },
   { scenario: 'sidebarOpen', name: 'parentCpu', label: 'Parent process CPU, sidebar open', unit: 'ms/min', warn: 1.3 },
   { scenario: 'sidebarOpen', name: 'extensionMemory', label: 'Extension process memory, sidebar open', unit: 'MB', warn: 1.2 },
+  // The pages of the extension only use a few MB, so smaller differences
+  // already matter.
+  { scenario: 'sidebarOpen', name: 'pagesMemory', label: 'Extension pages memory, sidebar open', unit: 'MB', warn: 1.2, minDifference: 1 },
   // Only warn for now, as the number of DOM changes also grows with new
   // features of the sidebar.
   { scenario: 'sidebarOpen', name: 'domMutations', label: 'DOM changes of the sidebar', unit: '/min', warn: 1.2, counter: true },
@@ -16,10 +19,12 @@ const METRICS = [
   { scenario: 'sidebarClosed', name: 'extensionCpu', label: 'Extension process CPU, sidebar closed', unit: 'ms/min', warn: 1.3 },
   { scenario: 'sidebarClosed', name: 'extensionMainThreadCpu', label: 'Extension main thread CPU, sidebar closed', unit: 'ms/min', warn: 1.3 },
   { scenario: 'sidebarClosed', name: 'parentCpu', label: 'Parent process CPU, sidebar closed', unit: 'ms/min', warn: 1.3 },
+  { scenario: 'sidebarClosed', name: 'pagesMemory', label: 'Extension pages memory, sidebar closed', unit: 'MB', warn: 1.2, minDifference: 1 },
 ];
 
 // Differences below these absolute values are not reported as regressions,
-// to avoid warnings for tiny base values.
+// to avoid warnings for tiny base values. Metrics can override them via
+// "minDifference".
 const MIN_DIFFERENCE = { 'ms/min': 50, 'MB': 5, '/min': 50 };
 
 // Counters which drop below this ratio of the base, or to zero, indicate that
@@ -80,7 +85,7 @@ export function createReport(results, info) {
       broken = true;
     } else if (ratio != null) {
       const significant =
-        Math.abs(head - base) >= MIN_DIFFERENCE[metric.unit];
+        Math.abs(head - base) >= (metric.minDifference ?? MIN_DIFFERENCE[metric.unit]);
       if (significant && metric.fail && ratio >= metric.fail) {
         status = '❌';
         failed = true;

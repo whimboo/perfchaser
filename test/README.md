@@ -75,6 +75,8 @@ its implementation changed:
 
 - The CPU time of the extension process, its main thread, and the parent
   process, and the memory of the extension process.
+- The memory of the pages of the extension itself, e.g. its background page
+  and sidebar, as reported in about:memory.
 - The number of DOM changes of the sidebar, and the number of IPC messages of
   the main thread of the extension process.
 
