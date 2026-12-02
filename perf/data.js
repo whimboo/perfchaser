@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796194616977,
+  "lastUpdate": 1796194627987,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -4108,6 +4108,82 @@ window.BENCHMARK_DATA = {
             "value": 651.53,
             "unit": "ms/min",
             "extra": "runs: 648.82, 670.82, 651.53\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "b5021ae6d4ed4f7e5e5c14ba21dced9f12668d85",
+          "message": "Reuse the rows of the same item when updating the sidebar tables\n\nThe rows of the process, pages, and threads tables were reused by their\nposition. As the tables are sorted, e.g. by CPU load, the order changes\nwith most updates, and each row got all its values of another item, which\ncaused most of the DOM changes of the sidebar.\n\n- Reuse the row of the same item instead, identified by the process id,\n  the window id of a document, or the thread id, and only move the rows\n  which are out of order. The new placeRows() helper keeps the longest\n  sequence of rows which are already in the right order in place.\n- Only update the state and key of the profile buttons, and the hidden\n  state of buttons, when they changed, as writing the same value still\n  changes the DOM.\n\nWith 20 tabs and an update interval of 1 second, the sidebar now causes\nabout a quarter of the DOM changes.",
+          "timestamp": "2026-12-02T06:31:52Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/b5021ae6d4ed4f7e5e5c14ba21dced9f12668d85"
+        },
+        "date": 1796194627414,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1123.94,
+            "unit": "ms/min",
+            "extra": "runs: 960.19, 1123.94, 1185.66\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 869.49,
+            "unit": "ms/min",
+            "extra": "runs: 715.97, 869.49, 907.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2035.33,
+            "unit": "ms/min",
+            "extra": "runs: 2486.07, 2035.33, 1888.20\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 77.03,
+            "unit": "MB",
+            "extra": "runs: 77.03, 88.72, 75.64\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4184,
+            "unit": "/min",
+            "extra": "runs: 4102.00, 4184.00, 4238.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1296,
+            "unit": "/min",
+            "extra": "runs: 1280.00, 1296.00, 1300.00\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 169.81,
+            "unit": "ms/min",
+            "extra": "runs: 172.43, 169.81, 167.27\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 132.29,
+            "unit": "ms/min",
+            "extra": "runs: 129.04, 133.17, 132.29\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 744.34,
+            "unit": "ms/min",
+            "extra": "runs: 650.66, 761.74, 744.34\nFirefox 163.0a1 (build 20261201213352); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
           }
         ]
       }
