@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796217926903,
+  "lastUpdate": 1796217937869,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -2966,6 +2966,82 @@ window.BENCHMARK_DATA = {
             "value": 521.15,
             "unit": "ms/min",
             "extra": "runs: 643.02, 521.15, 505.54\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]",
+            "email": "49699333+dependabot[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "f6583a19917c0a376d201c3486276d103c503cd0",
+          "message": "Bump cross-spawn from 7.0.6 to 7.1.2\n\nBumps [cross-spawn](https://github.com/moxystudio/node-cross-spawn) from 7.0.6 to 7.1.2.\n- [Release notes](https://github.com/moxystudio/node-cross-spawn/releases)\n- [Changelog](https://github.com/moxystudio/node-cross-spawn/blob/master/CHANGELOG.md)\n- [Commits](https://github.com/moxystudio/node-cross-spawn/compare/v7.0.6...v7.1.2)\n\n---\nupdated-dependencies:\n- dependency-name: cross-spawn\n  dependency-version: 7.1.2\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-02T13:05:41Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/f6583a19917c0a376d201c3486276d103c503cd0"
+        },
+        "date": 1796217937311,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1172.44,
+            "unit": "ms/min",
+            "extra": "runs: 1355.68, 1172.44, 1160.78\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 920.95,
+            "unit": "ms/min",
+            "extra": "runs: 1061.42, 892.03, 920.95\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 3724.55,
+            "unit": "ms/min",
+            "extra": "runs: 3724.55, 3722.29, 3912.59\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 68.15,
+            "unit": "MB",
+            "extra": "runs: 65.77, 68.15, 68.57\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4354,
+            "unit": "/min",
+            "extra": "runs: 3930.00, 4354.00, 4544.00\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1482,
+            "unit": "/min",
+            "extra": "runs: 1482.00, 1486.00, 1474.00\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 356.9,
+            "unit": "ms/min",
+            "extra": "runs: 374.73, 308.68, 356.90\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 281.95,
+            "unit": "ms/min",
+            "extra": "runs: 304.80, 244.34, 281.95\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 999.58,
+            "unit": "ms/min",
+            "extra": "runs: 999.58, 998.26, 1009.30\nFirefox 163.0a1 (build 20261202095609); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
           }
         ]
       }
