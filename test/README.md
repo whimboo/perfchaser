@@ -165,6 +165,70 @@ Pull requests are not compared with the stored results, as the hardware of
 the runners and the Firefox builds differ between runs. Measuring the base
 branch in the same job is more reliable.
 
+## Screenshots
+
+The screenshot tests in `test/visual/` show how the sidebar looks in light
+and dark mode, and compare it with another revision, to notice unintended
+changes of the user interface:
+
+- Processes and pages, without a selection
+- A selected process, with its pages
+- The threads of the selected process
+- The options
+
+For screenshots which only change when the user interface changes, the
+sidebar is loaded in a tab of 420x760 pixels, disconnected from the
+background page, and gets fixed data instead (see `test/visual/fixture.mjs`).
+Animations, transitions, and the text cursor are turned off.
+
+```bash
+# Take the screenshots of the extension in src/
+npm run test:visual
+
+# Compare with another revision, e.g. a checkout of the master branch
+git worktree add ../perfchaser-master master
+npm run test:visual -- --base ../perfchaser-master/src
+```
+
+This takes less than a minute. Open `visual-results/index.html` to view the
+screenshots of both revisions and their differences side by side. By default
+only the screenshots with differences are shown.
+
+### Comparison
+
+Both revisions are captured with the same browser on the same machine, so
+their screenshots are expected to be identical, and no differences are
+tolerated, not even of single pixels. Each screenshot gets one of these
+states:
+
+- ✅ unchanged
+- 🔍 changed: the number of changed pixels, and the area which contains them
+  (in pixels of the screenshots, which are twice the size on HiDPI screens)
+- ⚠️ unstable: the base revision gets captured twice, before and after the
+  head revision, and its two screenshots differ. So differences to the head
+  might not be caused by the changes.
+- ❌ failed: the screenshot couldn't be taken
+
+Only screenshots which couldn't be taken fail, as differences are expected
+when the user interface changes. As the screenshots differ between platforms,
+e.g. because of the fonts, they are only compared within the same run, and
+not stored.
+
+| Option | Description |
+|---|---|
+| `--head <dir>` | Extension to take the screenshots of (default: `src`) |
+| `--base <dir>` | Extension to compare with. Without it, only the screenshots of the head are taken. |
+| `--output <dir>` | Directory for the screenshots, `report.json`, and `index.html` (default: `visual-results`) |
+| `--summary <file>` | Append the Markdown report to a file |
+
+The "Screenshots" workflow runs for each pull request which changes the
+extension, the screenshot tests, or the test helper, on Linux, macOS, and
+Windows, and compares the screenshots with the base branch. The results are
+in the summary of the run, and all screenshots are uploaded as an artifact
+per platform, together with the page to compare them. When there are
+differences, a comment on the pull request lists them with links to the
+artifacts, and gets updated with each run.
+
 ## Writing Tests
 
 ### Basic structure
