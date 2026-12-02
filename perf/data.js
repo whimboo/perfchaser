@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796209934248,
+  "lastUpdate": 1796209945571,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -2814,6 +2814,82 @@ window.BENCHMARK_DATA = {
             "value": 915.18,
             "unit": "ms/min",
             "extra": "runs: 406.19, 915.18, 1122.69\nFirefox 163.0a1 (build 20261201213352); Apple M2 Pro (Virtual) (5 cores); runner image macos26 20261123.0526.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "27b77290c6e4e52a493f187f6a3160fbf54c7390",
+          "message": "Take the screenshots in a headless Firefox\n\nThe screen of the macOS runners is too small for a page of the size of the\nscreenshots, so that all of them failed. Headless Firefox isn't limited by\nthe size of the screen, and doesn't need a display on Linux.",
+          "timestamp": "2026-12-02T08:03:36Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/27b77290c6e4e52a493f187f6a3160fbf54c7390"
+        },
+        "date": 1796209944943,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 850.48,
+            "unit": "ms/min",
+            "extra": "runs: 1082.77, 803.08, 850.48\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 650.96,
+            "unit": "ms/min",
+            "extra": "runs: 819.33, 600.40, 650.96\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2594.24,
+            "unit": "ms/min",
+            "extra": "runs: 3753.92, 2493.70, 2594.24\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 69.32,
+            "unit": "MB",
+            "extra": "runs: 67.43, 69.43, 69.32\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4030,
+            "unit": "/min",
+            "extra": "runs: 4668.00, 3814.00, 4030.00\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1478,
+            "unit": "/min",
+            "extra": "runs: 1478.00, 1478.00, 1462.00\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 179.24,
+            "unit": "ms/min",
+            "extra": "runs: 221.03, 140.77, 179.24\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 140.16,
+            "unit": "ms/min",
+            "extra": "runs: 174.81, 110.61, 140.16\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 521.15,
+            "unit": "ms/min",
+            "extra": "runs: 643.02, 521.15, 505.54\nFirefox 163.0a1 (build 20261201213352); Apple M1 (Virtual) (3 cores); runner image macos26 20261123.0526.1"
           }
         ]
       }
