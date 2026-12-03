@@ -78,7 +78,9 @@ its implementation changed:
 - The memory of the pages of the extension itself, e.g. its background page
   and sidebar, as reported in about:memory.
 - The number of DOM changes of the sidebar, and the number of IPC messages of
-  the main thread of the extension process.
+  the main thread of the extension process with the sidebar open and closed.
+  Unlike the CPU time, they show changes of the work independent of how fast
+  the CPU runs it.
 
 Each run opens 20 tabs with two cross-origin frames each, sets the update
 interval to 1 second, and measures with the sidebar open and closed. Like the
@@ -94,8 +96,8 @@ git worktree add ../perfchaser-master master
 npm run test:perf -- --base ../perfchaser-master/src
 ```
 
-A run takes about 1.5 minutes per revision, so comparing two revisions with
-the default of 3 runs each takes about 10 minutes. For quick local checks, a
+A run takes about 2 minutes per revision, so comparing two revisions with
+the default of 3 runs each takes about 13 minutes. For quick local checks, a
 shorter update interval gives the same number of updates in less time:
 
 ```bash
@@ -124,10 +126,15 @@ ratio of head to base, and a status per metric:
 - ✅ no significant change
 - ⚠️ possible regression: timings vary between runs, and the DOM changes also
   grow with new features of the sidebar, so these only warn for now
+- ℹ️ higher, but the metric is not reliable on this platform, so it doesn't
+  warn. On macOS the CPU time with the sidebar closed varies up to 2× between
+  runs for the same work, as each update only causes a short activity, which
+  macOS seems to run on slower cores, or at a lower clock speed. The IPC
+  messages of that scenario show whether the work changed.
 - ❌ regression of the IPC messages, which fails with `--fail-on-regression`
 - ❌ the DOM changes or IPC messages dropped to zero or below 10 % of the
-  base, which means that the sidebar didn't update, e.g. because of an
-  error. This always fails, and the results are not stored.
+  base, which means that the sidebar or the background page didn't update,
+  e.g. because of an error. This always fails, and the results are not stored.
 
 ### GitHub Actions
 

@@ -4,6 +4,8 @@
 
 // The metrics to report, with their unit, and thresholds for the ratio of
 // head to base. Counters are less noisy than timings, so only they can fail.
+// Metrics which are not reliable on a platform ("unstableOn", values of
+// os.platform()) never warn there.
 const METRICS = [
   { scenario: 'sidebarOpen', name: 'extensionCpu', label: 'Extension process CPU, sidebar open', unit: 'ms/min', warn: 1.3 },
   { scenario: 'sidebarOpen', name: 'extensionMainThreadCpu', label: 'Extension main thread CPU, sidebar open', unit: 'ms/min', warn: 1.3 },
@@ -16,9 +18,14 @@ const METRICS = [
   // features of the sidebar.
   { scenario: 'sidebarOpen', name: 'domMutations', label: 'DOM changes of the sidebar', unit: '/min', warn: 1.2, counter: true },
   { scenario: 'sidebarOpen', name: 'ipcMessages', label: 'IPC messages of the extension main thread, sidebar open', unit: '/min', warn: 1.2, fail: 1.5, counter: true },
-  { scenario: 'sidebarClosed', name: 'extensionCpu', label: 'Extension process CPU, sidebar closed', unit: 'ms/min', warn: 1.3 },
-  { scenario: 'sidebarClosed', name: 'extensionMainThreadCpu', label: 'Extension main thread CPU, sidebar closed', unit: 'ms/min', warn: 1.3 },
-  { scenario: 'sidebarClosed', name: 'parentCpu', label: 'Parent process CPU, sidebar closed', unit: 'ms/min', warn: 1.3 },
+  // On macOS the CPU time of the same work varies up to 2x between runs with
+  // the sidebar closed, as the updates only cause a short activity each,
+  // which macOS seems to run on slower cores, or at a lower clock speed. The
+  // number of IPC messages shows if the work changed.
+  { scenario: 'sidebarClosed', name: 'extensionCpu', label: 'Extension process CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
+  { scenario: 'sidebarClosed', name: 'extensionMainThreadCpu', label: 'Extension main thread CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
+  { scenario: 'sidebarClosed', name: 'parentCpu', label: 'Parent process CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
+  { scenario: 'sidebarClosed', name: 'ipcMessages', label: 'IPC messages of the extension main thread, sidebar closed', unit: '/min', warn: 1.2, fail: 1.5, counter: true },
   { scenario: 'sidebarClosed', name: 'pagesMemory', label: 'Extension pages memory, sidebar closed', unit: 'MB', warn: 1.2, minDifference: 1 },
 ];
 
@@ -28,7 +35,8 @@ const METRICS = [
 const MIN_DIFFERENCE = { 'ms/min': 50, 'MB': 5, '/min': 50 };
 
 // Counters which drop below this ratio of the base, or to zero, indicate that
-// the sidebar didn't update, e.g. because of an error, and not an improvement.
+// the sidebar or the background page didn't update, e.g. because of an error,
+// and not an improvement.
 const BROKEN_RATIO = 0.1;
 
 export function median(values) {
@@ -65,6 +73,7 @@ export function createReport(results, info) {
   const metrics = [];
   let failed = false;
   let broken = false;
+  let unstable = false;
 
   for (const metric of METRICS) {
     const values = revision => (results[revision] ?? [])
@@ -89,6 +98,10 @@ export function createReport(results, info) {
       if (significant && metric.fail && ratio >= metric.fail) {
         status = '❌';
         failed = true;
+      } else if (significant && ratio >= metric.warn &&
+                 metric.unstableOn?.includes(info.os)) {
+        status = 'ℹ️';
+        unstable = true;
       } else if (significant && ratio >= metric.warn) {
         status = '⚠️';
       } else {
@@ -127,11 +140,16 @@ export function createReport(results, info) {
     '',
     hasBase
       ? '✅ no significant change, ⚠️ possible regression (timings vary between runs), ' +
-        '❌ regression of the IPC messages, or the sidebar didn\'t update, which fails the check.'
+        '❌ regression of the IPC messages, or the sidebar or the background page didn\'t update, ' +
+        'which fails the check.'
+      : '',
+    unstable
+      ? '\nℹ️ higher, but not reliable on this platform, as the CPU time of the same work ' +
+        'varies a lot between runs. Check the IPC messages of the same scenario instead.'
       : '',
     broken
-      ? '\n**The sidebar apparently didn\'t update**, as it caused (almost) no DOM changes ' +
-        'or IPC messages. Check the sidebar for errors.'
+      ? '\n**The sidebar or the background page apparently didn\'t update**, as they caused ' +
+        '(almost) no DOM changes or IPC messages. Check the extension for errors.'
       : '',
     '',
     `Firefox ${info.firefoxVersion ?? ''}`.trim(),
