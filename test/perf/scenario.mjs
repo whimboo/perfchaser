@@ -143,6 +143,13 @@ export async function measure({
     const sidebarClosed = await chrome(driver, () => measureCpu(driver, seconds));
     sidebarClosed.pagesMemory =
       await chrome(driver, () => measurePagesMemory(driver, helper.internalId));
+    // The number of IPC messages tells about the work of the background page,
+    // independent of how fast the CPU runs it. On macOS the CPU time of the
+    // updates varies a lot between runs with the sidebar closed, as they
+    // only cause a short activity, see "unstableOn" in report.mjs. It's
+    // measured separately, as the profiler adds CPU time itself.
+    const closedIpcMessages =
+      await chrome(driver, () => countIpcMessages(driver, seconds));
 
     // Metrics which are not available, e.g. on some platforms, stay null.
     const normalize = metrics => Object.fromEntries(
@@ -155,7 +162,10 @@ export async function measure({
       firefoxVersion: capabilities.get('browserVersion'),
       firefoxBuildId: capabilities.get('moz:buildID'),
       sidebarOpen: { ...normalize(sidebarOpen), ipcMessages: perMinute(ipcMessages) },
-      sidebarClosed: normalize(sidebarClosed),
+      sidebarClosed: {
+        ...normalize(sidebarClosed),
+        ipcMessages: perMinute(closedIpcMessages),
+      },
     };
   } finally {
     await helper.quit();

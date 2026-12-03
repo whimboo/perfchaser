@@ -28,8 +28,9 @@
  * --fail-on-regression
  *            Exit with an error if the IPC messages regressed.
  *
- * If the sidebar didn't update, e.g. because of an error, the results are not
- * written as benchmark, and it always exits with an error.
+ * If the sidebar or the background page didn't update, e.g. because of an
+ * error, the results are not written as benchmark, and it always exits with
+ * an error.
  */
 
 import fs from 'fs';
@@ -109,6 +110,7 @@ try {
 
 const report = createReport(results, {
   platform: `${os.platform()} ${os.arch()}`,
+  os: os.platform(),
   seconds: args.seconds,
   tabs: TAB_COUNT,
   interval: args.interval,
@@ -135,7 +137,7 @@ if (args.json) {
   fs.writeFileSync(args.json, JSON.stringify({ args, results, report }, null, 2));
 }
 if (report.broken) {
-  console.error("The sidebar didn't update, so there are (almost) no DOM changes or IPC messages.");
+  console.error("The sidebar or the background page didn't update, so there are (almost) no DOM changes or IPC messages.");
   process.exit(1);
 }
 if (args.failOnRegression && report.failed) {
