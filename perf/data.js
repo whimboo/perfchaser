@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796286042299,
+  "lastUpdate": 1796286061203,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -5220,6 +5220,94 @@ window.BENCHMARK_DATA = {
             "value": 5.25,
             "unit": "MB",
             "extra": "runs: 5.25, 5.49, 5.15\nFirefox 163.0a1 (build 20261202095609); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "4de6e51fa8f3d7c2c5cadbc4edbd93296522c939",
+          "message": "Forget the cached icons of tabs which are gone in the sidebar\n\nThe sidebar caches the favicon of each tab, so that it is only requested\nwhen it changed. The icons of closed tabs were never removed, so that the\ncache grew for the lifetime of the sidebar.",
+          "timestamp": "2026-12-02T16:28:36Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/4de6e51fa8f3d7c2c5cadbc4edbd93296522c939"
+        },
+        "date": 1796286060615,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 711.19,
+            "unit": "ms/min",
+            "extra": "runs: 711.19, 750.55, 677.35\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 548.65,
+            "unit": "ms/min",
+            "extra": "runs: 548.65, 576.26, 517.27\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1270.57,
+            "unit": "ms/min",
+            "extra": "runs: 1459.45, 1270.57, 1254.23\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 71.29,
+            "unit": "MB",
+            "extra": "runs: 72.23, 71.29, 70.95\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar open",
+            "value": 5.19,
+            "unit": "MB",
+            "extra": "runs: 5.36, 5.19, 5.17\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4230,
+            "unit": "/min",
+            "extra": "runs: 4138.00, 4408.00, 4230.00\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1256,
+            "unit": "/min",
+            "extra": "runs: 1262.00, 1254.00, 1256.00\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 104.23,
+            "unit": "ms/min",
+            "extra": "runs: 104.23, 100.98, 109.33\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 86.29,
+            "unit": "ms/min",
+            "extra": "runs: 86.29, 82.21, 88.72\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 485.11,
+            "unit": "ms/min",
+            "extra": "runs: 511.71, 485.11, 481.61\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar closed",
+            "value": 1.15,
+            "unit": "MB",
+            "extra": "runs: 1.21, 1.15, 1.14\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
           }
         ]
       }
