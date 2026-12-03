@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796286061203,
+  "lastUpdate": 1796292615519,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -2076,6 +2076,100 @@ window.BENCHMARK_DATA = {
             "value": 1.2,
             "unit": "MB",
             "extra": "runs: 1.12, 1.20, 1.20\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "0dff19b03c6a409e05bd1a43179f5be1d4fc8071",
+          "message": "Count the IPC messages with the sidebar closed, and don't warn for its CPU time on macOS\n\nOn macOS the CPU time of the extension and the parent process varies up to\n2x between runs with the sidebar closed, while the number of updates stays\nthe same. Each update only causes a short activity, which macOS seems to run\non slower cores, or at a lower clock speed. Even two identical revisions\nregularly got warnings for it.\n\nCount the IPC messages of the extension main thread with the sidebar closed\nas well, which shows changes of the work of the background page independent\nof how fast the CPU runs it. Like with the sidebar open, a regression fails\nthe check, and a drop to zero means that the background page didn't update.\n\nHigher CPU times with the sidebar closed are still shown on macOS, but don't\nwarn anymore.",
+          "timestamp": "2026-12-03T08:47:57Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/0dff19b03c6a409e05bd1a43179f5be1d4fc8071"
+        },
+        "date": 1796292614634,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 868.99,
+            "unit": "ms/min",
+            "extra": "runs: 869.93, 868.99, 831.19\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 680,
+            "unit": "ms/min",
+            "extra": "runs: 680.00, 700.00, 640.00\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1753.98,
+            "unit": "ms/min",
+            "extra": "runs: 1753.98, 1813.42, 1725.70\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 42.94,
+            "unit": "MB",
+            "extra": "runs: 43.49, 42.94, 42.75\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar open",
+            "value": 5.27,
+            "unit": "MB",
+            "extra": "runs: 5.21, 5.27, 5.27\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 3846,
+            "unit": "/min",
+            "extra": "runs: 3734.00, 3892.00, 3846.00\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1844,
+            "unit": "/min",
+            "extra": "runs: 1844.00, 1844.00, 1840.00\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 134.8,
+            "unit": "ms/min",
+            "extra": "runs: 134.30, 134.80, 135.97\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 100,
+            "unit": "ms/min",
+            "extra": "runs: 120.00, 100.00, 100.00\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 502.49,
+            "unit": "ms/min",
+            "extra": "runs: 497.68, 520.80, 502.49\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar closed",
+            "value": 500,
+            "unit": "/min",
+            "extra": "runs: 500.00, 500.00, 500.00\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar closed",
+            "value": 1.13,
+            "unit": "MB",
+            "extra": "runs: 1.13, 1.13, 1.18\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
           }
         ]
       }
