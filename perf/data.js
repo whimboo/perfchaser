@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796229877859,
+  "lastUpdate": 1796286042299,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -1988,6 +1988,94 @@ window.BENCHMARK_DATA = {
             "value": 4.95,
             "unit": "MB",
             "extra": "runs: 4.94, 4.95, 4.95\nFirefox 163.0a1 (build 20261202095609); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261122.9.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "4de6e51fa8f3d7c2c5cadbc4edbd93296522c939",
+          "message": "Forget the cached icons of tabs which are gone in the sidebar\n\nThe sidebar caches the favicon of each tab, so that it is only requested\nwhen it changed. The icons of closed tabs were never removed, so that the\ncache grew for the lifetime of the sidebar.",
+          "timestamp": "2026-12-02T16:28:36Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/4de6e51fa8f3d7c2c5cadbc4edbd93296522c939"
+        },
+        "date": 1796286041634,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 820.98,
+            "unit": "ms/min",
+            "extra": "runs: 820.98, 755.68, 900.64\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 640,
+            "unit": "ms/min",
+            "extra": "runs: 640.00, 580.00, 720.00\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1641.59,
+            "unit": "ms/min",
+            "extra": "runs: 1641.59, 1554.24, 1760.47\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 43.19,
+            "unit": "MB",
+            "extra": "runs: 43.36, 42.95, 43.19\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar open",
+            "value": 5.27,
+            "unit": "MB",
+            "extra": "runs: 5.20, 5.27, 5.29\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 3790,
+            "unit": "/min",
+            "extra": "runs: 3790.00, 3730.00, 3964.00\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1844,
+            "unit": "/min",
+            "extra": "runs: 1840.00, 1844.00, 1844.00\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 130.36,
+            "unit": "ms/min",
+            "extra": "runs: 129.50, 133.38, 130.36\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 120,
+            "unit": "ms/min",
+            "extra": "runs: 100.00, 120.00, 120.00\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 478.38,
+            "unit": "ms/min",
+            "extra": "runs: 478.38, 393.20, 497.63\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar closed",
+            "value": 1.2,
+            "unit": "MB",
+            "extra": "runs: 1.12, 1.20, 1.20\nFirefox 163.0a1 (build 20261202215139); Intel(R) Xeon(R) 6975P-C (4 cores); runner image ubuntu26 20261129.15.1"
           }
         ]
       }
