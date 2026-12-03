@@ -117,7 +117,7 @@ const report = createReport(results, {
   firefoxVersion: results.head[0]?.firefoxVersion,
 });
 
-console.log('\n' + report.markdown);
+console.log('\n' + report.text);
 if (args.summary) {
   fs.appendFileSync(args.summary, report.markdown + '\n');
 }
