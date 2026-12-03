@@ -4,30 +4,39 @@
 
 // The metrics to report, with their unit, and thresholds for the ratio of
 // head to base. Counters are less noisy than timings, so only they can fail.
-// Metrics which are not reliable on a platform ("unstableOn", values of
-// os.platform()) never warn there.
+// The report lists the metrics under the process they belong to ("group"),
+// with their "title". The labels are the names of the stored results, so
+// changing them starts a new series in the charts. Metrics which are not
+// reliable on a platform ("unstableOn", values of os.platform()) never warn
+// there.
 const METRICS = [
-  { scenario: 'sidebarOpen', name: 'extensionCpu', label: 'Extension process CPU, sidebar open', unit: 'ms/min', warn: 1.3 },
-  { scenario: 'sidebarOpen', name: 'extensionMainThreadCpu', label: 'Extension main thread CPU, sidebar open', unit: 'ms/min', warn: 1.3 },
-  { scenario: 'sidebarOpen', name: 'parentCpu', label: 'Parent process CPU, sidebar open', unit: 'ms/min', warn: 1.3 },
-  { scenario: 'sidebarOpen', name: 'extensionMemory', label: 'Extension process memory, sidebar open', unit: 'MB', warn: 1.2 },
+  { scenario: 'sidebarOpen', name: 'extensionCpu', group: 'extension', title: 'CPU (all threads)', label: 'Extension process CPU, sidebar open', unit: 'ms/min', warn: 1.3 },
+  { scenario: 'sidebarOpen', name: 'extensionMainThreadCpu', group: 'extension', title: 'CPU (main thread)', label: 'Extension main thread CPU, sidebar open', unit: 'ms/min', warn: 1.3 },
+  { scenario: 'sidebarOpen', name: 'extensionMemory', group: 'extension', title: 'Memory (whole process)', label: 'Extension process memory, sidebar open', unit: 'MB', warn: 1.2 },
   // The pages of the extension only use a few MB, so smaller differences
   // already matter.
-  { scenario: 'sidebarOpen', name: 'pagesMemory', label: 'Extension pages memory, sidebar open', unit: 'MB', warn: 1.2, minDifference: 1 },
+  { scenario: 'sidebarOpen', name: 'pagesMemory', group: 'extension', title: 'Memory (extension pages)', label: 'Extension pages memory, sidebar open', unit: 'MB', warn: 1.2, minDifference: 1 },
   // Only warn for now, as the number of DOM changes also grows with new
   // features of the sidebar.
-  { scenario: 'sidebarOpen', name: 'domMutations', label: 'DOM changes of the sidebar', unit: '/min', warn: 1.2, counter: true },
-  { scenario: 'sidebarOpen', name: 'ipcMessages', label: 'IPC messages of the extension main thread, sidebar open', unit: '/min', warn: 1.2, fail: 1.5, counter: true },
+  { scenario: 'sidebarOpen', name: 'domMutations', group: 'extension', title: 'DOM changes (sidebar)', label: 'DOM changes of the sidebar', unit: '/min', warn: 1.2, counter: true },
+  { scenario: 'sidebarOpen', name: 'ipcMessages', group: 'extension', title: 'IPC messages (main thread)', label: 'IPC messages of the extension main thread, sidebar open', unit: '/min', warn: 1.2, fail: 1.5, counter: true },
+  { scenario: 'sidebarOpen', name: 'parentCpu', group: 'parent', title: 'CPU (all threads)', label: 'Parent process CPU, sidebar open', unit: 'ms/min', warn: 1.3 },
   // On macOS the CPU time of the same work varies up to 2x between runs with
   // the sidebar closed, as the updates only cause a short activity each,
   // which macOS seems to run on slower cores, or at a lower clock speed. The
   // number of IPC messages shows if the work changed.
-  { scenario: 'sidebarClosed', name: 'extensionCpu', label: 'Extension process CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
-  { scenario: 'sidebarClosed', name: 'extensionMainThreadCpu', label: 'Extension main thread CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
-  { scenario: 'sidebarClosed', name: 'parentCpu', label: 'Parent process CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
-  { scenario: 'sidebarClosed', name: 'pagesMemory', label: 'Extension pages memory, sidebar closed', unit: 'MB', warn: 1.2, minDifference: 1 },
-  { scenario: 'sidebarClosed', name: 'ipcMessages', label: 'IPC messages of the extension main thread, sidebar closed', unit: '/min', warn: 1.2, fail: 1.5, counter: true },
+  { scenario: 'sidebarClosed', name: 'extensionCpu', group: 'extension', title: 'CPU (all threads)', label: 'Extension process CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
+  { scenario: 'sidebarClosed', name: 'extensionMainThreadCpu', group: 'extension', title: 'CPU (main thread)', label: 'Extension main thread CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
+  { scenario: 'sidebarClosed', name: 'pagesMemory', group: 'extension', title: 'Memory (extension pages)', label: 'Extension pages memory, sidebar closed', unit: 'MB', warn: 1.2, minDifference: 1 },
+  { scenario: 'sidebarClosed', name: 'ipcMessages', group: 'extension', title: 'IPC messages (main thread)', label: 'IPC messages of the extension main thread, sidebar closed', unit: '/min', warn: 1.2, fail: 1.5, counter: true },
+  { scenario: 'sidebarClosed', name: 'parentCpu', group: 'parent', title: 'CPU (all threads)', label: 'Parent process CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
 ];
+
+// Titles of the processes, under which the report lists their metrics.
+const GROUPS = {
+  extension: 'Extension process',
+  parent: 'Parent process',
+};
 
 // Titles of the scenarios, which the report shows side by side.
 const SCENARIOS = {
@@ -167,20 +176,19 @@ export function createReport(results, info) {
 
 /**
  * Arrange the metrics as table with a row per metric and a group of columns
- * per scenario, as most metrics are measured in both. The scenario in the
- * labels is redundant then, but the full labels stay the names of the stored
- * results.
+ * per scenario, as most metrics are measured in both. The rows are grouped by
+ * process, each with a heading.
  */
 function createTable(metrics, hasBase) {
   const scenarios = Object.keys(SCENARIOS);
   const columns = hasBase ? ['Base', 'Head', 'Ratio', ''] : ['Value'];
   const rows = new Map();
   for (const metric of metrics) {
-    const label = metric.label.replace(/, sidebar (open|closed)$/, '');
-    if (!rows.has(label)) {
-      rows.set(label, {});
+    const key = `${metric.group}: ${metric.title}`;
+    if (!rows.has(key)) {
+      rows.set(key, { group: metric.group, label: metric.title, cells: {} });
     }
-    rows.get(label)[metric.scenario] = hasBase
+    rows.get(key).cells[metric.scenario] = hasBase
       ? [
           format(metric.base),
           format(metric.head),
@@ -194,10 +202,18 @@ function createTable(metrics, hasBase) {
   return {
     scenarios: scenarios.map(scenario => SCENARIOS[scenario]),
     columns,
-    rows: [...rows].map(([label, cells]) => ({
-      label,
-      cells: scenarios.flatMap(scenario => cells[scenario] ?? missing),
-    })),
+    rows: Object.keys(GROUPS).flatMap(group => {
+      const groupRows = [...rows.values()].filter(row => row.group == group);
+      return groupRows.length
+        ? [
+            { heading: GROUPS[group] },
+            ...groupRows.map(({ label, cells }) => ({
+              label,
+              cells: scenarios.flatMap(scenario => cells[scenario] ?? missing),
+            })),
+          ]
+        : [];
+    }),
   };
 }
 
@@ -216,15 +232,18 @@ function renderHtml({ scenarios, columns, rows }) {
       ]
     : ['<tr><th align="left">Metric</th>' +
         scenarios.map(title => `<th>${title}</th>`).join('') + '</tr>'];
-  const body = rows.map(({ label, cells }) =>
-    `<tr><td>${escape(label)}</td>` +
-      cells.map(cell => `<td align="right">${escape(cell)}</td>`).join('') + '</tr>');
+  const span = 1 + scenarios.length * columns.length;
+  const body = rows.map(({ heading, label, cells }) => heading
+    ? `<tr><th colspan="${span}" align="left">${escape(heading)}</th></tr>`
+    : `<tr><td>${escape(label)}</td>` +
+        cells.map(cell => `<td align="right">${escape(cell)}</td>`).join('') + '</tr>');
   return ['<table>', '<thead>', ...header, '</thead>', '<tbody>', ...body, '</tbody>', '</table>']
     .join('\n');
 }
 
 // A plain text table with aligned columns for the console, with the title of
-// each scenario above its columns.
+// each scenario above its columns, and the metrics indented below the
+// heading of their process.
 function renderText({ scenarios, columns, rows }) {
   // Emojis take two columns in most terminals, and their variation selector
   // none.
@@ -232,10 +251,12 @@ function renderText({ scenarios, columns, rows }) {
     sum + (char == '\uFE0F' ? 0 : /\p{Extended_Pictographic}/u.test(char) ? 2 : 1), 0);
   const lines = [
     ['Metric', ...scenarios.flatMap(() => columns)],
-    ...rows.map(({ label, cells }) => [label, ...cells]),
+    ...rows.map(({ heading, label, cells }) =>
+      heading ? heading : [`  ${label}`, ...cells]),
   ];
+  const tableLines = lines.filter(line => Array.isArray(line));
   const widths = lines[0].map((_, index) =>
-    Math.max(...lines.map(line => width(line[index]))));
+    Math.max(...tableLines.map(line => width(line[index]))));
   // The columns of a scenario have to be as wide as its title.
   const separator = '  ';
   scenarios.forEach((title, group) => {
@@ -246,7 +267,7 @@ function renderText({ scenarios, columns, rows }) {
     widths[first + columns.length - 1] += Math.max(0, width(title) - total);
   });
 
-  const render = line => line.map((text, index) => {
+  const render = line => typeof line == 'string' ? line : line.map((text, index) => {
     const space = ' '.repeat(widths[index] - width(text));
     return index == 0 ? text + space : space + text;
   }).join(separator).trimEnd();
