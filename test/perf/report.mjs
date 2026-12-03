@@ -25,9 +25,15 @@ const METRICS = [
   { scenario: 'sidebarClosed', name: 'extensionCpu', label: 'Extension process CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
   { scenario: 'sidebarClosed', name: 'extensionMainThreadCpu', label: 'Extension main thread CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
   { scenario: 'sidebarClosed', name: 'parentCpu', label: 'Parent process CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
-  { scenario: 'sidebarClosed', name: 'ipcMessages', label: 'IPC messages of the extension main thread, sidebar closed', unit: '/min', warn: 1.2, fail: 1.5, counter: true },
   { scenario: 'sidebarClosed', name: 'pagesMemory', label: 'Extension pages memory, sidebar closed', unit: 'MB', warn: 1.2, minDifference: 1 },
+  { scenario: 'sidebarClosed', name: 'ipcMessages', label: 'IPC messages of the extension main thread, sidebar closed', unit: '/min', warn: 1.2, fail: 1.5, counter: true },
 ];
+
+// Titles of the scenarios, which the report shows side by side.
+const SCENARIOS = {
+  sidebarOpen: 'Sidebar open',
+  sidebarClosed: 'Sidebar closed',
+};
 
 // Differences below these absolute values are not reported as regressions,
 // to avoid warnings for tiny base values. Metrics can override them via
@@ -63,13 +69,14 @@ function format(value) {
  * @param {object} info
  *     Information about the environment to include in the report.
  *
- * @returns {{ markdown: string, failed: boolean, broken: boolean, metrics: Array }}
- *     "failed" is set for a regression of the IPC messages or if the sidebar
+ * @returns {{ markdown: string, text: string, failed: boolean, broken: boolean, metrics: Array }}
+ *     "markdown" is for GitHub, which renders the table as HTML to group the
+ *     columns by scenario, and "text" for the console. "failed" is set for a
+ *     regression of the IPC messages or if the sidebar or the background page
  *     didn't update, and "broken" only for the latter.
  */
 export function createReport(results, info) {
   const hasBase = results.base?.length > 0;
-  const rows = [];
   const metrics = [];
   let failed = false;
   let broken = false;
@@ -119,24 +126,18 @@ export function createReport(results, info) {
       headValues: values('head'),
       baseValues: hasBase ? values('base') : [],
     });
-    rows.push(hasBase
-      ? `| ${metric.label} | ${format(base)} | ${format(head)} | ${ratio == null ? '–' : ratio.toFixed(2) + '×'} | ${status} |`
-      : `| ${metric.label} | ${format(head)}${status ? ` ${status}` : ''} | ${metric.unit} |`);
   }
 
-  const header = hasBase
-    ? '| Metric | Base | Head | Ratio | |\n|---|---:|---:|---:|---|'
-    : '| Metric | Value | Unit |\n|---|---:|---|';
+  const table = createTable(metrics, hasBase);
   const runs = results.head.length;
-  const markdown = [
+  const lines = table => [
     `## PerfChaser performance (${info.platform})`,
     '',
     `Median of ${runs} run${runs == 1 ? '' : 's'} per revision, ${info.seconds} s per scenario, ` +
       `${info.tabs} tabs with 2 cross-origin frames each, update interval of ${info.interval} s.` +
       (hasBase ? ' Units: CPU in ms per minute, memory in MB, counters per minute.' : ''),
     '',
-    header,
-    ...rows,
+    table,
     '',
     hasBase
       ? '✅ no significant change, ⚠️ possible regression (timings vary between runs), ' +
@@ -155,7 +156,109 @@ export function createReport(results, info) {
     `Firefox ${info.firefoxVersion ?? ''}`.trim(),
   ].join('\n');
 
-  return { markdown, failed, broken, metrics };
+  return {
+    markdown: lines(renderHtml(table)),
+    text: lines(renderText(table)),
+    failed,
+    broken,
+    metrics,
+  };
+}
+
+/**
+ * Arrange the metrics as table with a row per metric and a group of columns
+ * per scenario, as most metrics are measured in both. The scenario in the
+ * labels is redundant then, but the full labels stay the names of the stored
+ * results.
+ */
+function createTable(metrics, hasBase) {
+  const scenarios = Object.keys(SCENARIOS);
+  const columns = hasBase ? ['Base', 'Head', 'Ratio', ''] : ['Value'];
+  const rows = new Map();
+  for (const metric of metrics) {
+    const label = metric.label.replace(/, sidebar (open|closed)$/, '');
+    if (!rows.has(label)) {
+      rows.set(label, {});
+    }
+    rows.get(label)[metric.scenario] = hasBase
+      ? [
+          format(metric.base),
+          format(metric.head),
+          metric.ratio == null ? '–' : metric.ratio.toFixed(2) + '×',
+          metric.status,
+        ]
+      : [`${format(metric.head)} ${metric.unit}${metric.status ? ` ${metric.status}` : ''}`];
+  }
+  // Metrics which are not measured in a scenario.
+  const missing = columns.map((column, index) => index < columns.length - 1 || !hasBase ? '–' : '');
+  return {
+    scenarios: scenarios.map(scenario => SCENARIOS[scenario]),
+    columns,
+    rows: [...rows].map(([label, cells]) => ({
+      label,
+      cells: scenarios.flatMap(scenario => cells[scenario] ?? missing),
+    })),
+  };
+}
+
+// An HTML table, which GitHub renders as part of Markdown, as Markdown tables
+// cannot have cells which span several columns.
+function renderHtml({ scenarios, columns, rows }) {
+  const escape = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const grouped = columns.length > 1;
+  const header = grouped
+    ? [
+        '<tr><th rowspan="2" align="left">Metric</th>' +
+          scenarios.map(title => `<th colspan="${columns.length}">${title}</th>`).join('') +
+          '</tr>',
+        '<tr>' + scenarios.map(() => columns.map(column => `<th>${column}</th>`).join('')).join('') +
+          '</tr>',
+      ]
+    : ['<tr><th align="left">Metric</th>' +
+        scenarios.map(title => `<th>${title}</th>`).join('') + '</tr>'];
+  const body = rows.map(({ label, cells }) =>
+    `<tr><td>${escape(label)}</td>` +
+      cells.map(cell => `<td align="right">${escape(cell)}</td>`).join('') + '</tr>');
+  return ['<table>', '<thead>', ...header, '</thead>', '<tbody>', ...body, '</tbody>', '</table>']
+    .join('\n');
+}
+
+// A plain text table with aligned columns for the console, with the title of
+// each scenario above its columns.
+function renderText({ scenarios, columns, rows }) {
+  // Emojis take two columns in most terminals, and their variation selector
+  // none.
+  const width = text => [...text].reduce((sum, char) =>
+    sum + (char == '\uFE0F' ? 0 : /\p{Extended_Pictographic}/u.test(char) ? 2 : 1), 0);
+  const lines = [
+    ['Metric', ...scenarios.flatMap(() => columns)],
+    ...rows.map(({ label, cells }) => [label, ...cells]),
+  ];
+  const widths = lines[0].map((_, index) =>
+    Math.max(...lines.map(line => width(line[index]))));
+  // The columns of a scenario have to be as wide as its title.
+  const separator = '  ';
+  scenarios.forEach((title, group) => {
+    const first = 1 + group * columns.length;
+    const groupWidths = widths.slice(first, first + columns.length);
+    const total = groupWidths.reduce((sum, value) => sum + value, 0) +
+      separator.length * (columns.length - 1);
+    widths[first + columns.length - 1] += Math.max(0, width(title) - total);
+  });
+
+  const render = line => line.map((text, index) => {
+    const space = ' '.repeat(widths[index] - width(text));
+    return index == 0 ? text + space : space + text;
+  }).join(separator).trimEnd();
+
+  let titles = ' '.repeat(widths[0]);
+  scenarios.forEach((title, group) => {
+    const first = 1 + group * columns.length;
+    const offset = widths.slice(0, first).reduce((sum, value) => sum + value, 0) +
+      separator.length * first;
+    titles = titles.padEnd(offset) + title;
+  });
+  return [titles, ...lines.map(render)].join('\n');
 }
 
 /**

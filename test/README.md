@@ -120,8 +120,11 @@ npm run test:perf -- --base ../perfchaser-master/src --interval 0.25 --seconds 1
 
 ### Results
 
-The results are printed as a Markdown table with the median of all runs, the
-ratio of head to base, and a status per metric:
+The results are printed as a table with a row per metric, and the scenarios
+with the sidebar open and closed side by side. For each it shows the median
+of all runs, the ratio of head to base, and a status. The report for GitHub
+(`--summary`, and the comment on pull requests) uses an HTML table, so that
+the title of each scenario can span its columns. The status means:
 
 - ✅ no significant change
 - ⚠️ possible regression: timings vary between runs, and the DOM changes also
