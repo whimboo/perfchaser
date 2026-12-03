@@ -27,6 +27,7 @@ const METRICS = [
   // number of IPC messages shows if the work changed.
   { scenario: 'sidebarClosed', name: 'extensionCpu', group: 'extension', title: 'CPU (all threads)', label: 'Extension process CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
   { scenario: 'sidebarClosed', name: 'extensionMainThreadCpu', group: 'extension', title: 'CPU (main thread)', label: 'Extension main thread CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
+  { scenario: 'sidebarClosed', name: 'extensionMemory', group: 'extension', title: 'Memory (whole process)', label: 'Extension process memory, sidebar closed', unit: 'MB', warn: 1.2 },
   { scenario: 'sidebarClosed', name: 'pagesMemory', group: 'extension', title: 'Memory (extension pages)', label: 'Extension pages memory, sidebar closed', unit: 'MB', warn: 1.2, minDifference: 1 },
   { scenario: 'sidebarClosed', name: 'ipcMessages', group: 'extension', title: 'IPC messages (main thread)', label: 'IPC messages of the extension main thread, sidebar closed', unit: '/min', warn: 1.2, fail: 1.5, counter: true },
   { scenario: 'sidebarClosed', name: 'parentCpu', group: 'parent', title: 'CPU (all threads)', label: 'Parent process CPU, sidebar closed', unit: 'ms/min', warn: 1.3, unstableOn: ['darwin'] },
