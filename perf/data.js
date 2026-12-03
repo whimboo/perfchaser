@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796292615519,
+  "lastUpdate": 1796292634883,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -5402,6 +5402,100 @@ window.BENCHMARK_DATA = {
             "value": 1.15,
             "unit": "MB",
             "extra": "runs: 1.21, 1.15, 1.14\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "0dff19b03c6a409e05bd1a43179f5be1d4fc8071",
+          "message": "Count the IPC messages with the sidebar closed, and don't warn for its CPU time on macOS\n\nOn macOS the CPU time of the extension and the parent process varies up to\n2x between runs with the sidebar closed, while the number of updates stays\nthe same. Each update only causes a short activity, which macOS seems to run\non slower cores, or at a lower clock speed. Even two identical revisions\nregularly got warnings for it.\n\nCount the IPC messages of the extension main thread with the sidebar closed\nas well, which shows changes of the work of the background page independent\nof how fast the CPU runs it. Like with the sidebar open, a regression fails\nthe check, and a drop to zero means that the background page didn't update.\n\nHigher CPU times with the sidebar closed are still shown on macOS, but don't\nwarn anymore.",
+          "timestamp": "2026-12-03T08:47:57Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/0dff19b03c6a409e05bd1a43179f5be1d4fc8071"
+        },
+        "date": 1796292633902,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1064,
+            "unit": "ms/min",
+            "extra": "runs: 1055.92, 1064.00, 1071.13\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 797.29,
+            "unit": "ms/min",
+            "extra": "runs: 793.90, 797.29, 803.52\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1738.44,
+            "unit": "ms/min",
+            "extra": "runs: 2323.69, 1738.44, 1686.94\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 71.23,
+            "unit": "MB",
+            "extra": "runs: 70.18, 71.23, 74.19\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar open",
+            "value": 5.39,
+            "unit": "MB",
+            "extra": "runs: 5.39, 5.34, 9.09\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4224,
+            "unit": "/min",
+            "extra": "runs: 4264.00, 4184.00, 4224.00\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1284,
+            "unit": "/min",
+            "extra": "runs: 1258.00, 1292.00, 1284.00\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 149.54,
+            "unit": "ms/min",
+            "extra": "runs: 149.13, 149.54, 161.07\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 117.61,
+            "unit": "ms/min",
+            "extra": "runs: 117.61, 116.99, 124.61\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 677.26,
+            "unit": "ms/min",
+            "extra": "runs: 657.11, 677.26, 714.73\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar closed",
+            "value": 374,
+            "unit": "/min",
+            "extra": "runs: 374.00, 374.00, 374.00\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar closed",
+            "value": 1.21,
+            "unit": "MB",
+            "extra": "runs: 1.21, 1.15, 1.99\nFirefox 163.0a1 (build 20261202215139); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261123.321.1"
           }
         ]
       }
