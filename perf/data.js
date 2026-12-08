@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796725054216,
+  "lastUpdate": 1796725063271,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -6296,6 +6296,106 @@ window.BENCHMARK_DATA = {
             "value": 719.98,
             "unit": "ms/min",
             "extra": "runs: 752.13, 682.47, 719.98\nFirefox 164.0a1 (build 20261207095226); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261129.326.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "94416714f6608f92ea8d8fa21d6ad99bdb167028",
+          "message": "Keep the CPU load readable in selected rows",
+          "timestamp": "2026-12-08T09:04:23Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/94416714f6608f92ea8d8fa21d6ad99bdb167028"
+        },
+        "date": 1796725062699,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1233.57,
+            "unit": "ms/min",
+            "extra": "runs: 1129.64, 1233.57, 1254.63\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 931.75,
+            "unit": "ms/min",
+            "extra": "runs: 850.77, 931.75, 943.36\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 71,
+            "unit": "MB",
+            "extra": "runs: 70.95, 71.00, 71.11\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar open",
+            "value": 5.3,
+            "unit": "MB",
+            "extra": "runs: 5.34, 5.30, 5.25\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4434,
+            "unit": "/min",
+            "extra": "runs: 4434.00, 4296.00, 4514.00\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1252,
+            "unit": "/min",
+            "extra": "runs: 1248.00, 1256.00, 1252.00\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1929.36,
+            "unit": "ms/min",
+            "extra": "runs: 2699.97, 1842.70, 1929.36\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 171.45,
+            "unit": "ms/min",
+            "extra": "runs: 171.45, 172.25, 169.01\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 133.77,
+            "unit": "ms/min",
+            "extra": "runs: 133.77, 133.95, 131.54\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
+          },
+          {
+            "name": "Extension process memory, sidebar closed",
+            "value": 63.66,
+            "unit": "MB",
+            "extra": "runs: 62.50, 63.66, 63.86\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar closed",
+            "value": 1.2,
+            "unit": "MB",
+            "extra": "runs: 1.20, 1.15, 1.21\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar closed",
+            "value": 374,
+            "unit": "/min",
+            "extra": "runs: 374.00, 374.00, 368.00\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 752.56,
+            "unit": "ms/min",
+            "extra": "runs: 729.36, 770.45, 752.56\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
           }
         ]
       }
