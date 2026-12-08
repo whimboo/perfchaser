@@ -353,6 +353,12 @@ tbody > tr[idle=true] > td {
   font-weight: normal;
 }
 
+/* The CPU colors have no contrast against the background of a selected row */
+#processes tbody > tr[selected=true] > td:nth-child(3),
+#pages-table tbody > tr[selected=true] > td:nth-child(2) {
+  color: var(--text-selected);
+}
+
 tbody tr:nth-child(even) {
   background-color: var(--bg-stripe);
 }
