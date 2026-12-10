@@ -1447,9 +1447,11 @@ window.addEventListener("resize", () => {
     return;
   }
 
-  // Ensure the processes table keeps its minimum height.
-  const processInfo = document.getElementById("process-info");
-  setDetailsHeight(desiredDetailsHeight ?? processInfo.offsetHeight);
+  // Ensure the processes table keeps its minimum height. Use the requested
+  // height, or the default of the style sheet (39vh) without one, and not the
+  // displayed height, as it might have been clamped while the window was
+  // temporarily small, e.g. when a video enters or leaves the fullscreen mode.
+  setDetailsHeight(desiredDetailsHeight ?? window.innerHeight * 0.39);
   updateHistoryChartScale();
   updateDetailsPane();
 });
