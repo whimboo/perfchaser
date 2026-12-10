@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796908993766,
+  "lastUpdate": 1796909014761,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -6496,6 +6496,106 @@ window.BENCHMARK_DATA = {
             "value": 752.56,
             "unit": "ms/min",
             "extra": "runs: 729.36, 770.45, 752.56\nFirefox 164.0a1 (build 20261207214853); INTEL(R) XEON(R) PLATINUM 8573C (4 cores); runner image win25-vs2026 20261129.326.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "366faccade77d64bdde1016890feb362f79f2555",
+          "message": "Keep the requested height of the details pane when resizing\n\nThe resize handler used the already clamped height as the new target, so\na small or hidden sidebar permanently shrank the pane to its minimum.\nKeep the height requested by the user separately, clamp it only for\ndisplay, and ignore updates while the sidebar has no layout.",
+          "timestamp": "2026-12-10T11:22:24Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/366faccade77d64bdde1016890feb362f79f2555"
+        },
+        "date": 1796909013854,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1036.13,
+            "unit": "ms/min",
+            "extra": "runs: 917.20, 1045.60, 1036.13\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261207.335.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 780.84,
+            "unit": "ms/min",
+            "extra": "runs: 676.19, 785.36, 780.84\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261207.335.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 71.46,
+            "unit": "MB",
+            "extra": "runs: 71.89, 71.39, 71.46\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261207.335.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar open",
+            "value": 5.28,
+            "unit": "MB",
+            "extra": "runs: 5.68, 5.24, 5.28\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261207.335.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4078,
+            "unit": "/min",
+            "extra": "runs: 3956.00, 4242.00, 4078.00\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261207.335.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1262,
+            "unit": "/min",
+            "extra": "runs: 1258.00, 1262.00, 1280.00\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261207.335.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1762.76,
+            "unit": "ms/min",
+            "extra": "runs: 2268.14, 1762.76, 1624.49\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261207.335.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 138.16,
+            "unit": "ms/min",
+            "extra": "runs: 139.95, 138.16, 137.77\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261207.335.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 108.71,
+            "unit": "ms/min",
+            "extra": "runs: 109.62, 108.24, 108.71\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261207.335.1"
+          },
+          {
+            "name": "Extension process memory, sidebar closed",
+            "value": 62.98,
+            "unit": "MB",
+            "extra": "runs: 62.98, 62.27, 63.68\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261207.335.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar closed",
+            "value": 1.22,
+            "unit": "MB",
+            "extra": "runs: 1.24, 1.22, 1.21\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261207.335.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar closed",
+            "value": 374,
+            "unit": "/min",
+            "extra": "runs: 374.00, 374.00, 374.00\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261207.335.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 633.12,
+            "unit": "ms/min",
+            "extra": "runs: 640.17, 633.12, 632.70\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 7763 64-Core Processor                 (4 cores); runner image win25-vs2026 20261207.335.1"
           }
         ]
       }
