@@ -1184,8 +1184,19 @@ const DETAILS_MIN_HEIGHT = 80;
 const PROCESSES_MIN_HEIGHT = 100;
 const SPLITTER_KEY_STEP = 20;
 
+// The height of the details pane as requested by the user. It is kept apart
+// from the displayed height, which gets clamped to the available space, so
+// that a temporarily small sidebar doesn't permanently shrink the pane.
+let desiredDetailsHeight = null;
+
 function setDetailsHeight(height, persist = false) {
   const content = document.getElementById("sidebar-content");
+
+  // The sidebar is hidden or not laid out yet. Keep the current height.
+  if (!content.clientHeight) {
+    return;
+  }
+
   const fixedHeight = ["history", "splitter"].reduce(
     (sum, id) => sum + document.getElementById(id).offsetHeight, 0
   );
@@ -1198,6 +1209,7 @@ function setDetailsHeight(height, persist = false) {
 
   content.style.setProperty("--details-height", `${clamped}px`);
   if (persist) {
+    desiredDetailsHeight = clamped;
     localStorage.setItem("detailsHeight", clamped);
   }
 }
@@ -1296,6 +1308,7 @@ function initSplitter() {
 
   const savedHeight = parseInt(localStorage.getItem("detailsHeight"));
   if (!isNaN(savedHeight)) {
+    desiredDetailsHeight = savedHeight;
     setDetailsHeight(savedHeight);
   }
 
@@ -1436,7 +1449,7 @@ window.addEventListener("resize", () => {
 
   // Ensure the processes table keeps its minimum height.
   const processInfo = document.getElementById("process-info");
-  setDetailsHeight(processInfo.offsetHeight);
+  setDetailsHeight(desiredDetailsHeight ?? processInfo.offsetHeight);
   updateHistoryChartScale();
   updateDetailsPane();
 });
