@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796909014761,
+  "lastUpdate": 1797239053537,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -2570,6 +2570,106 @@ window.BENCHMARK_DATA = {
             "value": 641.6,
             "unit": "ms/min",
             "extra": "runs: 627.70, 641.60, 644.59\nFirefox 164.0a1 (build 20261210101207); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]",
+            "email": "49699333+dependabot[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "f5fbd5b725f4edccc572f7ce1161765b1616c937",
+          "message": "Bump diff from 8.0.3 to 9.0.0\n\nBumps [diff](https://github.com/kpdecker/jsdiff) from 8.0.3 to 9.0.0.\n- [Changelog](https://github.com/kpdecker/jsdiff/blob/master/release-notes.md)\n- [Commits](https://github.com/kpdecker/jsdiff/compare/v8.0.3...v9.0.0)\n\n---\nupdated-dependencies:\n- dependency-name: diff\n  dependency-version: 9.0.0\n  dependency-type: direct:development\n  update-type: version-update:semver-major\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-14T09:02:56Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/f5fbd5b725f4edccc572f7ce1161765b1616c937"
+        },
+        "date": 1797239052993,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1167.12,
+            "unit": "ms/min",
+            "extra": "runs: 1200.39, 1139.93, 1167.12\nFirefox 164.0a1 (build 20261213214448); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 920,
+            "unit": "ms/min",
+            "extra": "runs: 960.00, 900.00, 920.00\nFirefox 164.0a1 (build 20261213214448); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 43.86,
+            "unit": "MB",
+            "extra": "runs: 43.86, 44.29, 43.72\nFirefox 164.0a1 (build 20261213214448); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar open",
+            "value": 5.32,
+            "unit": "MB",
+            "extra": "runs: 5.35, 5.32, 5.28\nFirefox 164.0a1 (build 20261213214448); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 3974,
+            "unit": "/min",
+            "extra": "runs: 4034.00, 3974.00, 3804.00\nFirefox 164.0a1 (build 20261213214448); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1842,
+            "unit": "/min",
+            "extra": "runs: 1844.00, 1826.00, 1842.00\nFirefox 164.0a1 (build 20261213214448); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2353.87,
+            "unit": "ms/min",
+            "extra": "runs: 2435.38, 2353.87, 2344.26\nFirefox 164.0a1 (build 20261213214448); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 162.55,
+            "unit": "ms/min",
+            "extra": "runs: 162.55, 161.02, 166.84\nFirefox 164.0a1 (build 20261213214448); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 140,
+            "unit": "ms/min",
+            "extra": "runs: 140.00, 120.00, 140.00\nFirefox 164.0a1 (build 20261213214448); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension process memory, sidebar closed",
+            "value": 37.85,
+            "unit": "MB",
+            "extra": "runs: 37.85, 37.59, 37.94\nFirefox 164.0a1 (build 20261213214448); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar closed",
+            "value": 1.18,
+            "unit": "MB",
+            "extra": "runs: 1.18, 1.12, 1.19\nFirefox 164.0a1 (build 20261213214448); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar closed",
+            "value": 500,
+            "unit": "/min",
+            "extra": "runs: 500.00, 500.00, 500.00\nFirefox 164.0a1 (build 20261213214448); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 624.83,
+            "unit": "ms/min",
+            "extra": "runs: 624.83, 615.26, 636.37\nFirefox 164.0a1 (build 20261213214448); Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz (4 cores); runner image ubuntu26 20261129.15.1"
           }
         ]
       }
