@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797239076269,
+  "lastUpdate": 1797239083260,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -4400,6 +4400,106 @@ window.BENCHMARK_DATA = {
             "value": 1105.13,
             "unit": "ms/min",
             "extra": "runs: 1156.37, 1041.71, 1105.13\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]",
+            "email": "49699333+dependabot[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "f5fbd5b725f4edccc572f7ce1161765b1616c937",
+          "message": "Bump diff from 8.0.3 to 9.0.0\n\nBumps [diff](https://github.com/kpdecker/jsdiff) from 8.0.3 to 9.0.0.\n- [Changelog](https://github.com/kpdecker/jsdiff/blob/master/release-notes.md)\n- [Commits](https://github.com/kpdecker/jsdiff/compare/v8.0.3...v9.0.0)\n\n---\nupdated-dependencies:\n- dependency-name: diff\n  dependency-version: 9.0.0\n  dependency-type: direct:development\n  update-type: version-update:semver-major\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-14T09:02:56Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/f5fbd5b725f4edccc572f7ce1161765b1616c937"
+        },
+        "date": 1797239082680,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 856.43,
+            "unit": "ms/min",
+            "extra": "runs: 856.43, 826.39, 957.13\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 646.66,
+            "unit": "ms/min",
+            "extra": "runs: 646.66, 645.50, 706.28\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 67.6,
+            "unit": "MB",
+            "extra": "runs: 66.07, 69.70, 67.60\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar open",
+            "value": 5.34,
+            "unit": "MB",
+            "extra": "runs: 4.93, 5.93, 5.34\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4068,
+            "unit": "/min",
+            "extra": "runs: 3998.00, 4068.00, 4452.00\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1478,
+            "unit": "/min",
+            "extra": "runs: 1434.00, 1478.00, 1492.00\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2835.46,
+            "unit": "ms/min",
+            "extra": "runs: 2806.44, 3044.25, 2835.46\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 282.61,
+            "unit": "ms/min",
+            "extra": "runs: 237.91, 297.47, 282.61\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 225.55,
+            "unit": "ms/min",
+            "extra": "runs: 183.44, 236.30, 225.55\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
+          },
+          {
+            "name": "Extension process memory, sidebar closed",
+            "value": 60.57,
+            "unit": "MB",
+            "extra": "runs: 58.81, 60.57, 61.54\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar closed",
+            "value": 1.2,
+            "unit": "MB",
+            "extra": "runs: 1.12, 1.31, 1.20\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar closed",
+            "value": 500,
+            "unit": "/min",
+            "extra": "runs: 500.00, 500.00, 500.00\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 918.28,
+            "unit": "ms/min",
+            "extra": "runs: 598.76, 1019.75, 918.28\nFirefox 164.0a1 (build 20261213214448); Apple M1 (Virtual) (3 cores); runner image macos26 20261207.0551.1"
           }
         ]
       }
