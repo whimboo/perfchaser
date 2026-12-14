@@ -44,7 +44,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download the results
         id: download
@@ -90,12 +90,12 @@ jobs:
 
     steps:
       - name: Checkout the master branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: master
 
       - name: Checkout the gh-pages branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: gh-pages
           path: gh-pages
