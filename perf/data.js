@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797280162789,
+  "lastUpdate": 1797283121025,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -2970,6 +2970,106 @@ window.BENCHMARK_DATA = {
             "value": 790.99,
             "unit": "ms/min",
             "extra": "runs: 761.76, 793.28, 790.99\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]",
+            "email": "49699333+dependabot[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "e026caeae7b7523a966a12f29ddb8d451716c26f",
+          "message": "Bump web-ext from 10.8.0 to 10.10.0\n\nBumps [web-ext](https://github.com/mozilla/web-ext) from 10.8.0 to 10.10.0.\n- [Release notes](https://github.com/mozilla/web-ext/releases)\n- [Commits](https://github.com/mozilla/web-ext/compare/10.8.0...10.10.0)\n\n---\nupdated-dependencies:\n- dependency-name: web-ext\n  dependency-version: 10.10.0\n  dependency-type: direct:development\n  update-type: version-update:semver-minor\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-14T20:27:08Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/e026caeae7b7523a966a12f29ddb8d451716c26f"
+        },
+        "date": 1797283120559,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 1001.29,
+            "unit": "ms/min",
+            "extra": "runs: 1009.38, 998.53, 1001.29\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 780,
+            "unit": "ms/min",
+            "extra": "runs: 800.00, 780.00, 780.00\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 43.8,
+            "unit": "MB",
+            "extra": "runs: 43.80, 43.57, 44.02\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar open",
+            "value": 5.09,
+            "unit": "MB",
+            "extra": "runs: 5.09, 5.09, 5.14\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4022,
+            "unit": "/min",
+            "extra": "runs: 4066.00, 3894.00, 4022.00\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1844,
+            "unit": "/min",
+            "extra": "runs: 1844.00, 1844.00, 1844.00\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 2120.41,
+            "unit": "ms/min",
+            "extra": "runs: 2120.41, 2119.02, 2120.59\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 153.93,
+            "unit": "ms/min",
+            "extra": "runs: 155.01, 151.03, 153.93\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 120,
+            "unit": "ms/min",
+            "extra": "runs: 120.00, 120.00, 120.00\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension process memory, sidebar closed",
+            "value": 38.07,
+            "unit": "MB",
+            "extra": "runs: 38.10, 38.07, 37.87\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar closed",
+            "value": 1.18,
+            "unit": "MB",
+            "extra": "runs: 1.12, 1.18, 1.18\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar closed",
+            "value": 500,
+            "unit": "/min",
+            "extra": "runs: 500.00, 500.00, 500.00\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 633.23,
+            "unit": "ms/min",
+            "extra": "runs: 744.60, 616.41, 633.23\nFirefox 164.0a1 (build 20261214095740); AMD EPYC 9V74 80-Core Processor (4 cores); runner image ubuntu26 20261129.15.1"
           }
         ]
       }
