@@ -13,7 +13,7 @@
     "web-ext": "^10.8.0",
     "mocha": "^11.7.0",
     "selenium-webdriver": "^4.39.0",
-    "geckodriver": "^6.1.0",
+    "geckodriver": "^8.0.0",
     "serialize-javascript": "7.1.3",
     "diff": "8.0.3",
     "pixelmatch": "^8.0.0",
