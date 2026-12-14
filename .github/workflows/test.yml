@@ -29,7 +29,7 @@ jobs:
 
       - name: Cache Firefox
         id: cache-firefox
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /opt/hostedtoolcache/firefox/${{ matrix.firefox-version }}
           key: firefox-${{ matrix.firefox-version }}-${{ runner.os }}
