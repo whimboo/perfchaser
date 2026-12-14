@@ -37,12 +37,12 @@ jobs:
 
     steps:
       - name: Checkout the revision to test
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: head
 
       - name: Checkout the revision to compare with
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: base
           ref: ${{ github.event.pull_request.base.sha || github.event.inputs.base }}

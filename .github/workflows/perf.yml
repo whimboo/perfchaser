@@ -108,14 +108,14 @@ jobs:
 
     steps:
       - name: Checkout the revision to test
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: head
 
       # Results of the master branch are stored instead of being compared.
       - name: Checkout the revision to compare with
         if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: base
           ref: ${{ github.event.pull_request.base.sha || github.event.inputs.base }}
