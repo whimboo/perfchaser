@@ -10,7 +10,7 @@
     "test:visual": "node test/visual/run.mjs"
   },
   "devDependencies": {
-    "web-ext": "^10.8.0",
+    "web-ext": "^10.10.0",
     "mocha": "^12.0.3",
     "selenium-webdriver": "^4.55.0",
     "geckodriver": "^8.0.0",
