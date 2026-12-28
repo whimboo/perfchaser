@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798462871811,
+  "lastUpdate": 1798462914488,
   "repoUrl": "https://github.com/whimboo/perfchaser",
   "entries": {
     "PerfChaser performance (Linux)": [
@@ -8396,6 +8396,106 @@ window.BENCHMARK_DATA = {
             "value": 642.26,
             "unit": "ms/min",
             "extra": "runs: 642.26, 597.51, 647.28\nFirefox 164.0a1 (build 20261220205213); AMD EPYC 9V45 96-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]",
+            "email": "49699333+dependabot[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Henrik Skupin",
+            "username": "whimboo",
+            "email": "mail@hskupin.info"
+          },
+          "id": "e026caeae7b7523a966a12f29ddb8d451716c26f",
+          "message": "Bump web-ext from 10.8.0 to 10.10.0\n\nBumps [web-ext](https://github.com/mozilla/web-ext) from 10.8.0 to 10.10.0.\n- [Release notes](https://github.com/mozilla/web-ext/releases)\n- [Commits](https://github.com/mozilla/web-ext/compare/10.8.0...10.10.0)\n\n---\nupdated-dependencies:\n- dependency-name: web-ext\n  dependency-version: 10.10.0\n  dependency-type: direct:development\n  update-type: version-update:semver-minor\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>",
+          "timestamp": "2026-12-14T20:27:08Z",
+          "url": "https://github.com/whimboo/perfchaser/commit/e026caeae7b7523a966a12f29ddb8d451716c26f"
+        },
+        "date": 1798462913693,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "Extension process CPU, sidebar open",
+            "value": 817.21,
+            "unit": "ms/min",
+            "extra": "runs: 817.51, 817.21, 768.16\nFirefox 164.0a1 (build 20261228092813); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar open",
+            "value": 599.11,
+            "unit": "ms/min",
+            "extra": "runs: 599.11, 599.42, 560.11\nFirefox 164.0a1 (build 20261228092813); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
+          },
+          {
+            "name": "Extension process memory, sidebar open",
+            "value": 72.09,
+            "unit": "MB",
+            "extra": "runs: 72.09, 71.71, 72.80\nFirefox 164.0a1 (build 20261228092813); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar open",
+            "value": 5.2,
+            "unit": "MB",
+            "extra": "runs: 5.21, 5.20, 4.95\nFirefox 164.0a1 (build 20261228092813); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
+          },
+          {
+            "name": "DOM changes of the sidebar",
+            "value": 4262,
+            "unit": "/min",
+            "extra": "runs: 4196.00, 4262.00, 4544.00\nFirefox 164.0a1 (build 20261228092813); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar open",
+            "value": 1256,
+            "unit": "/min",
+            "extra": "runs: 1256.00, 1256.00, 1234.00\nFirefox 164.0a1 (build 20261228092813); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar open",
+            "value": 1679.47,
+            "unit": "ms/min",
+            "extra": "runs: 2146.16, 1679.47, 1657.03\nFirefox 164.0a1 (build 20261228092813); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
+          },
+          {
+            "name": "Extension process CPU, sidebar closed",
+            "value": 142.26,
+            "unit": "ms/min",
+            "extra": "runs: 143.47, 142.26, 141.20\nFirefox 164.0a1 (build 20261228092813); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
+          },
+          {
+            "name": "Extension main thread CPU, sidebar closed",
+            "value": 113.72,
+            "unit": "ms/min",
+            "extra": "runs: 114.49, 113.72, 112.49\nFirefox 164.0a1 (build 20261228092813); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
+          },
+          {
+            "name": "Extension process memory, sidebar closed",
+            "value": 64.53,
+            "unit": "MB",
+            "extra": "runs: 64.53, 62.88, 64.71\nFirefox 164.0a1 (build 20261228092813); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
+          },
+          {
+            "name": "Extension pages memory, sidebar closed",
+            "value": 1.14,
+            "unit": "MB",
+            "extra": "runs: 1.20, 1.14, 1.14\nFirefox 164.0a1 (build 20261228092813); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
+          },
+          {
+            "name": "IPC messages of the extension main thread, sidebar closed",
+            "value": 374,
+            "unit": "/min",
+            "extra": "runs: 374.00, 374.00, 368.00\nFirefox 164.0a1 (build 20261228092813); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
+          },
+          {
+            "name": "Parent process CPU, sidebar closed",
+            "value": 669.01,
+            "unit": "ms/min",
+            "extra": "runs: 675.57, 653.65, 669.01\nFirefox 164.0a1 (build 20261228092813); AMD EPYC 9V74 80-Core Processor                 (4 cores); runner image win25-vs2026 20261213.340.1"
           }
         ]
       }
